@@ -1,4 +1,4 @@
-const CACHE_NAME = 'callbreak-grandline-v1';
+const CACHE_NAME = 'callbreak-grandline-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
