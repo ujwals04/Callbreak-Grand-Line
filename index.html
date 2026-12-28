@@ -1203,6 +1203,85 @@
       background: var(--gold);
       transform: scale(1.2);
     }
+
+    /* ---- CONNECTING OVERLAY ---- */
+    .connecting-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(12, 6, 6, 0.82);
+    }
+    .connecting-overlay.active { display: flex; }
+    .connecting-card {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 22px 24px;
+      text-align: center;
+      box-shadow: 5px 5px 0 var(--ink);
+      max-width: 340px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    @keyframes cbSpin { to { transform: rotate(360deg); } }
+    .conn-spinner {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 4px solid rgba(30, 18, 10, 0.2);
+      border-top-color: var(--crimson);
+      animation: cbSpin 0.8s linear infinite;
+    }
+
+    /* ---- BID/WON COUNTER, TRICK FLY ANIMATION & RANKING CROWN ---- */
+    .bid-met {
+      color: #15803d;
+      font-weight: 900;
+      background: rgba(34, 197, 94, 0.18);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+    @keyframes flyToSeat0 { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(0, 120px) scale(0.42); opacity: 0; } }
+    @keyframes flyToSeat1 { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(120px, 0) scale(0.42); opacity: 0; } }
+    @keyframes flyToSeat2 { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(0, -120px) scale(0.42); opacity: 0; } }
+    @keyframes flyToSeat3 { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(-120px, 0) scale(0.42); opacity: 0; } }
+    .trick-grid.fly-0 { animation: flyToSeat0 0.58s 0.24s cubic-bezier(.4,0,.2,1) forwards; }
+    .trick-grid.fly-1 { animation: flyToSeat1 0.58s 0.24s cubic-bezier(.4,0,.2,1) forwards; }
+    .trick-grid.fly-2 { animation: flyToSeat2 0.58s 0.24s cubic-bezier(.4,0,.2,1) forwards; }
+    .trick-grid.fly-3 { animation: flyToSeat3 0.58s 0.24s cubic-bezier(.4,0,.2,1) forwards; }
+
+    .rank-winner-row {
+      background: linear-gradient(90deg, rgba(245, 183, 0, 0.34), rgba(255, 224, 102, 0.18));
+      border-radius: 6px;
+    }
+    .winner-crown {
+      font-size: 16px;
+      margin-right: 4px;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.45));
+    }
+
+    @media (max-width: 440px) {
+      main { padding: 8px; }
+      .table-mat { padding: 10px 6px; min-height: 295px; border-radius: 18px; }
+      .seat-badge { min-width: 68px; max-width: 92px; padding: 5px 6px; }
+      .seat-name { font-size: 11px; }
+      .seat-meta { font-size: 10px; }
+      .trick-grid { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 44px); gap: 2px; }
+      .card.compact { width: 42px; height: 60px; }
+      .card.compact .center-suit { font-size: 17px; margin-top: 4px; }
+      .card.compact .corner { font-size: 10px; top: 2px; left: 4px; }
+      .card { width: 54px; height: 80px; }
+      .card .center-suit { font-size: 22px; }
+      .hand-wrap .card { margin-left: -20px; }
+    }
   </style>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
@@ -1221,6 +1300,15 @@
         <button class="btn primary" id="btnAuthLogin" type="button" style="flex:1; padding:12px; font-size:14px;">Login</button>
         <button class="btn" id="btnAuthSignup" type="button" style="flex:1; padding:12px; font-size:14px;">Sign Up</button>
       </div>
+    </div>
+  </div>
+  <!-- CONNECTING TO ROOM OVERLAY -->
+  <div class="connecting-overlay" id="connectingOverlay">
+    <div class="connecting-card">
+      <div class="conn-spinner" id="connSpinner"></div>
+      <div style="font-size:17px; font-weight:900; color:var(--crimson);" id="connTitle">Connecting...</div>
+      <div style="font-size:13px; font-weight:700;" id="connSub">Joining room...</div>
+      <button class="btn" id="btnConnClose" type="button" style="display:none;">Back to Lobby</button>
     </div>
   </div>
   <header>
@@ -1258,6 +1346,7 @@
         <div class="invite-controls">
           <input type="text" id="seedInput" value="" aria-label="Your Room Code" />
           <button class="btn" id="btnRandomSeed" type="button">New Code</button>
+          <button class="btn" id="btnCopyCodeOnly" type="button">Copy Code</button>
           <button class="btn primary" id="btnCopyRoom" type="button">Copy Invite Link</button>
         </div>
 
@@ -1723,7 +1812,7 @@
       if (action.expectedTurnId !== state.turnId) {
         return { valid:false, code:'STALE_TURN_ID', message:`Expected turnId ${state.turnId}, got ${action.expectedTurnId}` };
       }
-      if (action.type === 'DEAL_ROUND' && state.phase !== 'dealing') {
+      if (action.type === 'DEAL_ROUND' && state.phase !== 'dealing' && state.phase !== 'reshuffling') {
         return { valid:false, code:'WRONG_PHASE', message:`Cannot deal in '${state.phase}'` };
       }
       if (action.type === 'PLACE_BID') {
@@ -1751,23 +1840,63 @@
 
       if (action.type === 'DEAL_ROUND') {
         const sh = shuffleDeck(createDeck(), state.rngState);
+        const firstStep = nextSeeded(sh.nextRngState);
+        const firstSeat = Math.floor(firstStep.value * 4);
         const hands = [[],[],[],[]];
         sh.deck.forEach((c, idx) => hands[idx % 4].push(c));
-        const players = state.players.map((p, i) => ({ ...p, hand: sortHand(hands[i]), bid:null, tricksWon:0 }));
+        const players = state.players.map((p, i) => ({ ...p, hand: sortHand(hands[i]), bid:null, hasBid:false, tricksWon:0 }));
         return {
           ok:true,
-          state: { ...state, phase:'bidding', activeSeat:(state.dealerSeat + 1) % 4, turnId:state.turnId + 1, rngState:sh.nextRngState, players, currentTrick:null, completedTricks:[] }
+          state: {
+            ...state,
+            phase:'bidding',
+            dealerSeat:(firstSeat + 3) % 4,
+            activeSeat:firstSeat,
+            firstBidderSeat:firstSeat,
+            redealReason: null,
+            turnId:state.turnId + 1,
+            rngState:firstStep.nextState,
+            players,
+            currentTrick:null,
+            completedTricks:[],
+          }
         };
       }
       if (action.type === 'PLACE_BID') {
-        const players = state.players.map((p, i) => i === action.seat ? { ...p, bid:action.bid } : p);
+        const players = state.players.map((p, i) => i === action.seat ? { ...p, bid:action.bid, hasBid:true } : p);
         const allBid = players.every(p => p.bid !== null);
-        const lead = (state.dealerSeat + 1) % 4;
+        if (allBid) {
+          const totalBid = players.reduce((sum, p) => sum + (p.bid || 0), 0);
+          if (totalBid < 10) {
+            return {
+              ok: true,
+              state: {
+                ...state,
+                phase: 'reshuffling',
+                redealReason: `Total bid was ${totalBid} (minimum 10 required). Reshuffling Round ${state.round}...`,
+                turnId: state.turnId + 1,
+                players,
+                currentTrick: null,
+              },
+            };
+          }
+          const lead = typeof state.firstBidderSeat === 'number' ? state.firstBidderSeat : (state.dealerSeat + 1) % 4;
+          return {
+            ok: true,
+            state: {
+              ...state,
+              phase: 'playing',
+              redealReason: null,
+              activeSeat: lead,
+              turnId: state.turnId + 1,
+              players,
+              currentTrick: { number: 1, leadSeat: lead, plays: [], winnerSeat: null },
+            },
+          };
+        }
         return {
-          ok:true,
-          state: allBid
-            ? { ...state, phase:'playing', activeSeat:lead, turnId:state.turnId + 1, players, currentTrick:{ number:1, leadSeat:lead, plays:[], winnerSeat:null } }
-            : { ...state, activeSeat:(action.seat + 1) % 4, turnId:state.turnId + 1, players }
+          ok: true,
+          state: { ...state, activeSeat: (action.seat + 1) % 4, turnId: state.turnId + 1, players },
         };
       }
       if (action.type === 'PLAY_CARD') {
@@ -1867,6 +1996,10 @@
       const tId = gameState.turnId;
       if (gameState.phase === 'dealing') {
         botTimer = setTimeout(() => dispatch({ type:'DEAL_ROUND', expectedTurnId:tId }), 260);
+      } else if (gameState.phase === 'reshuffling') {
+        botTimer = setTimeout(() => dispatch({ type:'DEAL_ROUND', expectedTurnId:tId }), 1600);
+      } else if (gameState.phase === 'reshuffling') {
+        hint.textContent = gameState.redealReason || 'Total bid under 10 — reshuffling round!';
       } else if (gameState.phase === 'trickEnd') {
         botTimer = setTimeout(() => dispatch({ type:'ADVANCE_TRICK', expectedTurnId:tId }), 850);
       } else if (gameState.players[gameState.activeSeat].isBot && (gameState.phase === 'bidding' || gameState.phase === 'playing')) {
@@ -1903,11 +2036,26 @@
         el.classList.toggle('active', gameState.activeSeat === idx && (gameState.phase === 'bidding' || gameState.phase === 'playing'));
         el.querySelector('.seat-tag').textContent = p.isBot ? 'AI CREW' : (idx === 0 ? 'CAPTAIN' : 'FRIEND');
         el.querySelector('.seat-name').textContent = p.name;
-        el.querySelector('.seat-meta').textContent = `Bid ${p.bid ?? '-'} · Won ${p.tricksWon} · ${fmtUnits(p.totalUnits)}`;
+        const metaEl = el.querySelector('.seat-meta');
+        if (gameState.phase === 'bidding') {
+          const bidDisplay = (p.hasBid || p.bid !== null)
+            ? (p.seat === mySeatIndex && p.bid !== null ? String(p.bid) : '✓')
+            : '-';
+          metaEl.innerHTML = `Bid ${bidDisplay} · ${fmtUnits(p.totalUnits)}`;
+        } else {
+          const b = p.bid ?? '-';
+          const met = p.bid !== null && p.tricksWon >= p.bid;
+          metaEl.innerHTML = `<span class="${met ? 'bid-met' : ''}">${b}/${p.tricksWon}</span> · ${fmtUnits(p.totalUnits)}`;
+        }
       });
 
       const grid = document.getElementById('trickGrid');
+      grid.className = 'trick-grid';
       grid.innerHTML = '';
+      if (gameState.phase === 'trickEnd' && gameState.currentTrick && gameState.currentTrick.winnerSeat !== null) {
+        void grid.offsetWidth;
+        grid.classList.add(`fly-${gameState.currentTrick.winnerSeat}`);
+      }
       if (gameState.currentTrick) {
         gameState.currentTrick.plays.forEach(play => {
           const slot = document.createElement('div');
@@ -1920,12 +2068,37 @@
       const overlay = document.getElementById('overlayArea');
       overlay.innerHTML = '';
       if (gameState.phase === 'matchEnd') recordMatchOutcome();
+      if (gameState.phase === 'reshuffling') {
+        const box = document.createElement('div');
+        box.className = 'banner';
+        box.innerHTML = `<h3>Invalid Round — Reshuffling!</h3><p style="text-align:center; font-weight:800; margin-bottom:4px;">${gameState.redealReason || 'Total bid was less than 10.'}</p><p style="text-align:center; font-size:12px;">Starting Round ${gameState.round} again...</p>`;
+        overlay.appendChild(box);
+      }
       if (gameState.phase === 'roundEnd' || gameState.phase === 'matchEnd') {
         const box = document.createElement('div');
         box.className = 'banner';
-        const rows = gameState.players.map(p => `<tr><td>${p.name}</td><td>${p.bid}/${p.tricksWon}</td><td><strong>${fmtUnits(p.totalUnits)}</strong></td></tr>`).join('');
-        box.innerHTML = `<h3>${gameState.phase === 'matchEnd' ? 'Grand Bounty Standings' : `Round ${gameState.round} Complete`}</h3>
-          <table><thead><tr><th>Crew Member</th><th>Bid/Won</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
+        const ranked = gameState.players.slice().sort((a, b) => {
+          if (b.totalUnits !== a.totalUnits) return b.totalUnits - a.totalUnits;
+          if (b.totalWon !== a.totalWon) return b.totalWon - a.totalWon;
+          if (a.failed !== b.failed) return a.failed - b.failed;
+          return a.seat - b.seat;
+        });
+        const isFinal = gameState.phase === 'matchEnd';
+        const displayList = isFinal ? ranked : gameState.players;
+        const rows = displayList.map((p, idx) => {
+          const isWinner = isFinal && idx === 0;
+          const met = p.bid !== null && p.tricksWon >= p.bid;
+          const rankCell = isFinal ? `<td>${isWinner ? '<span class="winner-crown">👑</span>' : ''}#${idx + 1}</td>` : '';
+          return `<tr class="${isWinner ? 'rank-winner-row' : ''}">
+            ${rankCell}
+            <td>${p.name}</td>
+            <td><span class="${met ? 'bid-met' : ''}">${p.bid ?? '-'}/${p.tricksWon}</span></td>
+            <td><strong>${fmtUnits(p.totalUnits)}</strong></td>
+          </tr>`;
+        }).join('');
+        const rankHead = isFinal ? '<th>Rank</th>' : '';
+        box.innerHTML = `<h3>${isFinal ? '👑 Final Rankings' : `Round ${gameState.round} Complete`}</h3>
+          <table><thead><tr>${rankHead}<th>Player</th><th>Bid/Won</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
         const btn = document.createElement('button');
         btn.className = 'btn primary';
         btn.style.width = '100%';
@@ -2088,6 +2261,30 @@
     const guestConns = {}; // Host: seatIndex -> DataConnection
     let pendingAutoJoinCode = null;
 
+
+    function showConnecting(title, sub, isError = false) {
+      const ov = document.getElementById('connectingOverlay');
+      const sp = document.getElementById('connSpinner');
+      const t = document.getElementById('connTitle');
+      const s = document.getElementById('connSub');
+      const btn = document.getElementById('btnConnClose');
+      if (!ov) return;
+      ov.classList.add('active');
+      if (sp) sp.style.display = isError ? 'none' : 'block';
+      if (t) t.textContent = title;
+      if (s) s.textContent = sub;
+      if (btn) btn.style.display = isError ? 'inline-block' : 'none';
+    }
+
+    function hideConnecting() {
+      const ov = document.getElementById('connectingOverlay');
+      if (ov) ov.classList.remove('active');
+    }
+
+    document.getElementById('btnConnClose').onclick = () => {
+      hideConnecting();
+    };
+
     function setNetStatus(text, isError = false) {
       const el = document.getElementById('netStatusPill');
       if (!el) return;
@@ -2113,8 +2310,10 @@
         ...fullState,
         players: fullState.players.map((p) => ({
           ...p,
-          // Keep opponents' hands private while syncing exact hand counts
+          // Keep opponents' hands private and bids secret until bidding ends
           hand: p.seat === targetSeat ? p.hand : [],
+          hasBid: p.hasBid || p.bid !== null,
+          bid: (fullState.phase === 'bidding' && p.seat !== targetSeat) ? null : p.bid,
         })),
       };
     }
@@ -2277,7 +2476,9 @@
       if (inp) inp.value = roomCode;
       const joinInp = document.getElementById('joinCodeInput');
       if (joinInp) joinInp.value = roomCode;
-      setNetStatus(attempt === 1 ? `Joining room ${roomCode}...` : `Retrying ${roomCode} (${attempt}/3)...`);
+      const joinStatusMsg = attempt === 1 ? `Joining room ${roomCode}...` : `Retrying room ${roomCode} (${attempt}/3)...`;
+      setNetStatus(joinStatusMsg);
+      showConnecting('Connecting...', joinStatusMsg, false);
       renderLobbyConfigs();
 
       const p = new window.Peer(undefined, {
@@ -2305,6 +2506,7 @@
         conn.on('data', (msg) => {
           if (!msg || typeof msg !== 'object') return;
           if (msg.type === 'JOIN_REJECT') {
+            showConnecting('Could Not Join', msg.reason || 'Could not join room.', true);
             setNetStatus(msg.reason || 'Could not join room.', true);
             return;
           }
@@ -2316,6 +2518,7 @@
                 if (msg.slots[i]) inviteSlots[i] = msg.slots[i];
               }
             }
+            hideConnecting();
             setNetStatus(`Connected to Host (Room ${roomCode}) — Waiting for Host to start.`);
             renderLobbyConfigs();
           } else if (msg.type === 'GAME_SYNC' && msg.state) {
@@ -2344,6 +2547,7 @@
           return;
         }
         if (errType === 'peer-unavailable') {
+          showConnecting('Room Not Found', `Room ${cleanCode} not found. Make sure the Host tab is open.`, true);
           setNetStatus(`Room ${cleanCode} not found. Make sure Host's browser tab is open and on the Lobby screen.`, true);
         } else {
           setNetStatus(`PeerJS error (${errType}). Try switching Wi-Fi/5G or refreshing.`, true);
@@ -2445,6 +2649,15 @@
       } catch (_err) {}
     })();
     document.getElementById('btnCopyRoom').onclick = copyRoomCode;
+    document.getElementById('btnCopyCodeOnly').onclick = () => {
+      const code = (document.getElementById('seedInput').value.trim() || roomCode).toUpperCase();
+      copyTextReliable(code);
+      const btn = document.getElementById('btnCopyCodeOnly');
+      if (btn) {
+        btn.textContent = 'Code Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Code'; }, 1500);
+      }
+    };
     document.getElementById('activeRoomChip').onclick = copyRoomCode;
     document.getElementById('btnJoinRoom').onclick = () => {
       const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
