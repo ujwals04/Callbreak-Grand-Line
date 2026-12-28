@@ -1593,6 +1593,25 @@
       }
       #viewGame .table-mat { min-height: 290px; }
     }
+
+    /* ---- CENTERED SCOREBOARD / RESHUFFLE OVERLAY ---- */
+    #overlayArea {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      width: min(92%, 460px);
+      pointer-events: none;
+    }
+    #overlayArea:empty {
+      display: none;
+    }
+    #overlayArea .banner {
+      margin: 0 auto;
+      pointer-events: auto;
+      max-width: 100%;
+    }
   </style>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
@@ -1703,7 +1722,7 @@
           <div id="seat-1" class="seat-badge"><div class="seat-tag">CREW</div><div class="seat-name">North</div><div class="seat-meta">-</div></div>
         </div>
 
-        <div id="overlayArea" style="width:100%"></div>
+        <div id="overlayArea"></div>
 
         <div id="seat-0" class="seat-badge"><div class="seat-tag">CAPTAIN</div><div class="seat-name">You</div><div class="seat-meta">-</div></div>
       </div>
@@ -2439,7 +2458,7 @@
       } else if (gameState.phase === 'reshuffling') {
         botTimer = setTimeout(() => dispatch({ type:'DEAL_ROUND', expectedTurnId:tId }), 1600);
       } else if (gameState.phase === 'roundEnd') {
-        botTimer = setTimeout(() => dispatch({ type:'START_NEXT_ROUND', expectedTurnId:tId }), 3400);
+        botTimer = setTimeout(() => dispatch({ type:'START_NEXT_ROUND', expectedTurnId:tId }), 5500);
       } else if (gameState.phase === 'reshuffling') {
         hint.textContent = gameState.redealReason || 'Total bid under 10 — reshuffling round!';
       } else if (gameState.phase === 'trickEnd') {
@@ -2643,7 +2662,7 @@
         const totalCols = gameState.players.map(p => `<td>${fmtUnits(p.totalUnits)}</td>`).join('');
         const subNote = isFinal
           ? `<div style="text-align:center; font-size:13px; font-weight:900; color:var(--crimson); margin-bottom:10px;">👑 Winner: ${ranked[0].name} (${fmtUnits(ranked[0].totalUnits)})</div>`
-          : `<div style="text-align:center; font-size:12px; font-weight:800; color:#4a3520; margin-bottom:8px;">Starting Round ${gameState.round + 1} automatically...</div>`;
+          : `<div style="text-align:center; font-size:12px; font-weight:800; color:#4a3520; margin-bottom:8px;">Starting Round ${gameState.round + 1} in ~5 seconds...</div>`;
 
         box.innerHTML = `
           <h3>${isFinal ? 'Scoreboard — Final' : 'Scoreboard'}</h3>
