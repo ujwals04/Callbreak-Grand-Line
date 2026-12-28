@@ -2215,11 +2215,34 @@
       top: 59%;
       font-size: 30px;
     }
+    /* Reference playing card style (K/Q/J): side indices + tall navy frame + inner corner suit pips */
+    .card.has-art .corner {
+      top: 5px !important;
+      left: 2px !important;
+      width: 12px;
+      text-align: center;
+      font-size: 12px !important;
+      line-height: 0.96 !important;
+      z-index: 3;
+    }
+    .card.has-art .corner small { font-size: 10px !important; margin-top: 1px !important; }
+    .card.has-art .corner-br {
+      bottom: 5px !important;
+      right: 2px !important;
+      width: 12px;
+      text-align: center;
+      font-size: 12px !important;
+      line-height: 0.96 !important;
+      z-index: 3;
+    }
+    .card.has-art .corner-br small { font-size: 10px !important; margin-top: 1px !important; }
     .court-frame.classic-ref-frame {
+      inset: 7px 14px 7px 14px;
       border: 1.5px solid #1e3a8a;
       border-radius: 2px;
       background: #ffffff;
       overflow: hidden;
+      z-index: 1;
     }
     .court-frame.classic-ref-frame img {
       width: 100%;
@@ -2228,6 +2251,33 @@
       object-position: center;
       display: block;
     }
+    .court-suit-tl,
+    .court-suit-br {
+      position: absolute;
+      font-size: 12px;
+      line-height: 1;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #0f172a;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .court-suit-tl { top: 2px; left: 2px; }
+    .court-suit-br { bottom: 2px; right: 2px; transform: rotate(180deg); }
+    .card.red .court-suit-tl,
+    .card.red .court-suit-br { color: #dc2626; }
+    .card.compact.has-art .court-frame.classic-ref-frame {
+      inset: 3px 3px 3px 13px !important;
+    }
+    .card.compact.has-art .corner {
+      top: 3px !important;
+      left: 1px !important;
+      width: 11px;
+      font-size: 10.5px !important;
+    }
+    .card.compact.has-art .corner small { font-size: 9px !important; }
+    .card.compact.has-art .corner-br { display: none !important; }
+    .card.compact.has-art .court-suit-tl,
+    .card.compact.has-art .court-suit-br { font-size: 8.5px; }
 
     /* Classic pip layout for A and 2-10 */
     .pip-grid {
@@ -2308,8 +2358,11 @@
       .pip-grid { inset: 21px 6px 6px 6px; }
       .pip-dot { font-size: 7.5px; }
       .pip-dot.ace { font-size: 22px; }
-      .court-frame { inset: 21px 4px 4px 4px; }
-      .card.compact .court-frame { inset: 20px 4px 4px 4px; }
+      .card.has-art .corner { top: 4px !important; left: 1.5px !important; width: 11px; font-size: 10.5px !important; }
+      .card.has-art .corner small { font-size: 9px !important; }
+      .court-frame.classic-ref-frame { inset: 4px 3px 4px 13px !important; }
+      .card.compact.has-art .court-frame.classic-ref-frame { inset: 3px 3px 3px 12px !important; }
+      .court-suit-tl, .court-suit-br { font-size: 9px; }
     }
 
     /* ---- CENTERED BID POPUP WITH 15-SECOND COUNTDOWN ---- */
@@ -2537,8 +2590,17 @@
         font-size: 23px !important;
         top: 60% !important;
       }
-      #viewGame .card.compact .court-frame {
-        inset: 18px 3px 3px 3px !important;
+      #viewGame .card.compact .court-frame.classic-ref-frame {
+        inset: 3px 2px 3px 12px !important;
+      }
+      #viewGame .card.compact.has-art .corner {
+        left: 1px !important;
+        top: 2.5px !important;
+        width: 10px;
+        font-size: 9.5px !important;
+      }
+      #viewGame .card.compact.has-art .corner small {
+        font-size: 8px !important;
       }
     }
   
@@ -3932,7 +3994,7 @@
       div.className = `card ${isRed ? 'red' : ''} ${isSpade ? 'spade-card' : ''} ${courtSrc ? 'has-art is-face' : ''} ${opts.compact ? 'compact' : ''} ${opts.winner ? 'winner' : ''} ${opts.legal === false ? 'disabled' : opts.legal ? 'legal' : ''} ${opts.selected ? 'selected' : ''}`;
       const cornerHtml = `<div class="corner">${RANK_LABEL[c.rank]}<small>${SYM[c.suit]}</small></div><div class="corner-br">${RANK_LABEL[c.rank]}<small>${SYM[c.suit]}</small></div>`;
       if (courtSrc) {
-        div.innerHTML = `${cornerHtml}<div class="court-frame classic-ref-frame"><img src="${courtSrc}" alt="${RANK_LABEL[c.rank]}${SYM[c.suit]}" decoding="async" /></div>`;
+        div.innerHTML = `${cornerHtml}<div class="court-frame classic-ref-frame"><span class="court-suit-tl">${SYM[c.suit]}</span><img src="${courtSrc}" alt="${RANK_LABEL[c.rank]}${SYM[c.suit]}" decoding="async" /><span class="court-suit-br">${SYM[c.suit]}</span></div>`;
       } else {
         div.innerHTML = `${cornerHtml}<span class="single-big-suit${opts.compact ? ' compact-suit' : ''}">${SYM[c.suit]}</span>`;
       }
