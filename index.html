@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b3c5d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Callbreak" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Callbreak: Grand Line Edition</title>
   <style>
     :root {
@@ -1355,6 +1362,9 @@
           <button class="btn primary" id="btnJoinRoom" type="button">Join With Code</button>
         </div>
 
+        <button class="btn" id="btnInstallApp" type="button" style="display:none; background:#15803d; color:#fff; padding:9px 18px; font-size:13px;">
+          Install App on Phone
+        </button>
         <button class="btn primary" id="btnStartMatch" style="padding:12px 26px; font-size:15px;">
           Start Match
         </button>
@@ -3200,6 +3210,35 @@
       } else {
         startHostRoom(roomCode);
       }
+    }
+
+    // ---- PWA SERVICE WORKER & INSTALL PROMPT ----
+    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.style.display = 'inline-block';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.style.display = 'none';
+    });
+    const _installBtn = document.getElementById('btnInstallApp');
+    if (_installBtn) {
+      _installBtn.onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        _installBtn.style.display = 'none';
+      };
     }
   </script>
   <div class="haki-overlay" id="hakiOverlay" aria-hidden="true">
