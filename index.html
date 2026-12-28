@@ -2364,6 +2364,8 @@
     let selectedCardId = null;
     let revealedForTurnId = null;
     let botTimer = null;
+    let trickFlyRafId = null;
+    let trickCollectTimerId = null;
     const logs = [];
 
     function countHumans() {
@@ -2512,12 +2514,27 @@
         }).join('');
         miniTbl.innerHTML = `<table><thead><tr><th>R${gameState.round}</th>${hdrs}</tr></thead><tbody><tr><td>Bid</td>${bids}</tr><tr><td>Est</td>${ests}</tr></tbody></table>`;
       }
+      if (trickFlyRafId !== null) {
+        cancelAnimationFrame(trickFlyRafId);
+        trickFlyRafId = null;
+      }
+      if (trickCollectTimerId !== null) {
+        clearTimeout(trickCollectTimerId);
+        trickCollectTimerId = null;
+      }
       const grid = document.getElementById('trickGrid');
       grid.className = 'trick-grid';
+      grid.style.removeProperty('--fly-x');
+      grid.style.removeProperty('--fly-y');
+      grid.style.opacity = '';
+      grid.style.transform = '';
       grid.innerHTML = '';
       if (gameState.phase === 'trickEnd' && gameState.currentTrick && gameState.currentTrick.winnerSeat !== null) {
         const wSeat = gameState.currentTrick.winnerSeat;
-        requestAnimationFrame(() => {
+        const animTurnId = gameState.turnId;
+        trickFlyRafId = requestAnimationFrame(() => {
+          trickFlyRafId = null;
+          if (!gameState || gameState.phase !== 'trickEnd' || gameState.turnId !== animTurnId) return;
           const targetBadge = document.getElementById(`seat-${wSeat}`);
           if (targetBadge && grid) {
             const gr = grid.getBoundingClientRect();
@@ -2527,7 +2544,9 @@
             grid.style.setProperty('--fly-x', `${dx.toFixed(1)}px`);
             grid.style.setProperty('--fly-y', `${dy.toFixed(1)}px`);
             grid.classList.add('fly-exact');
-            setTimeout(() => {
+            trickCollectTimerId = setTimeout(() => {
+              trickCollectTimerId = null;
+              if (!targetBadge) return;
               targetBadge.classList.remove('collecting');
               void targetBadge.offsetWidth;
               targetBadge.classList.add('collecting');
