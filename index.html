@@ -2376,6 +2376,107 @@
       pointer-events: none;
       z-index: 0;
     }
+  
+    /* ---- ALWAYS CENTERED TABLE & NON-OVERLAPPING PLAYER/CARD LAYOUT ---- */
+    #viewGame .table-mat {
+      position: relative !important;
+      overflow: hidden !important;
+    }
+    #viewGame #seat-2,
+    #viewGame #seat-0,
+    #viewGame #seat-3,
+    #viewGame #seat-1 {
+      position: absolute !important;
+      z-index: 4 !important;
+    }
+    #viewGame #seat-2 { top: 8px !important; left: 50% !important; transform: translateX(-50%) !important; }
+    #viewGame #seat-0 { bottom: 8px !important; left: 50% !important; transform: translateX(-50%) !important; }
+    #viewGame #seat-3 { left: 12px !important; top: 50% !important; transform: translateY(-50%) !important; }
+    #viewGame #seat-1 { right: 12px !important; top: 50% !important; transform: translateY(-50%) !important; }
+
+    #viewGame .trick-grid {
+      position: absolute !important;
+      left: 50% !important;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      display: block !important;
+      width: 224px !important;
+      height: 184px !important;
+      z-index: 2 !important;
+      pointer-events: none !important;
+      animation: none !important;
+      opacity: 1 !important;
+    }
+    #viewGame .trick-grid > div {
+      position: absolute !important;
+      margin: 0 !important;
+    }
+    #viewGame .trick-slot-2 { top: 0 !important; left: 50% !important; transform: translateX(-50%) !important; }
+    #viewGame .trick-slot-0 { bottom: 0 !important; left: 50% !important; transform: translateX(-50%) !important; }
+    #viewGame .trick-slot-3 { left: 0 !important; top: 50% !important; transform: translateY(-50%) !important; }
+    #viewGame .trick-slot-1 { right: 0 !important; top: 50% !important; transform: translateY(-50%) !important; }
+    #viewGame .card.compact {
+      width: 60px !important;
+      height: 84px !important;
+    }
+
+    /* Compact horizontal top/bottom player pills on mobile landscape so cards NEVER touch player names */
+    @media (max-height: 580px) {
+      #viewGame #seat-2 { top: 5px !important; }
+      #viewGame #seat-0 { bottom: 5px !important; }
+      #viewGame #seat-3 { left: 8px !important; }
+      #viewGame #seat-1 { right: 8px !important; }
+
+      #viewGame #seat-2,
+      #viewGame #seat-0 {
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 2px 9px !important;
+        min-width: 0 !important;
+        max-width: 220px !important;
+        height: 28px !important;
+      }
+      #viewGame #seat-2 .seat-top-media,
+      #viewGame #seat-0 .seat-top-media {
+        margin: 0 !important;
+        gap: 3px !important;
+      }
+      #viewGame #seat-2 .seat-name,
+      #viewGame #seat-0 .seat-name {
+        font-size: 10.5px !important;
+        white-space: nowrap !important;
+      }
+      #viewGame #seat-2 .seat-meta,
+      #viewGame #seat-0 .seat-meta {
+        font-size: 10px !important;
+        white-space: nowrap !important;
+      }
+
+      #viewGame .trick-grid {
+        width: 176px !important;
+        height: 124px !important;
+      }
+      #viewGame .card.compact {
+        width: 42px !important;
+        height: 58px !important;
+      }
+      #viewGame .card.compact .corner {
+        font-size: 11px !important;
+        top: 2px !important;
+        left: 3.5px !important;
+      }
+      #viewGame .card.compact .corner small {
+        font-size: 9.5px !important;
+      }
+      #viewGame .compact-suit {
+        font-size: 21px !important;
+        top: 60% !important;
+      }
+      #viewGame .card.compact .court-frame {
+        inset: 18px 3px 3px 3px !important;
+      }
+    }
   </style>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
@@ -3508,6 +3609,11 @@
       return div;
     }
 
+    function getVisualSeat(seat) {
+      const base = (typeof mySeatIndex === 'number' && mySeatIndex >= 0 && mySeatIndex < 4) ? mySeatIndex : 0;
+      return (seat - base + 4) % 4;
+    }
+
     function render() {
       document.getElementById('phaseLabel').textContent = `Round ${gameState.round}/${gameState.totalRounds} · ${gameState.phase}`;
       document.getElementById('trickLabel').textContent = `${gameState.currentTrick?.number ?? gameState.completedTricks.length}/13`;
@@ -3516,7 +3622,7 @@
       updateMatchNavUI();
 
       gameState.players.forEach((p, idx) => {
-        const el = document.getElementById(`seat-${idx}`);
+        const el = document.getElementById(`seat-${getVisualSeat(idx)}`);
         if (!el) return;
         el.classList.toggle('active', gameState.activeSeat === idx && (gameState.phase === 'bidding' || gameState.phase === 'playing'));
         const cardsLeft = typeof p.handCount === 'number' ? p.handCount : p.hand.length;
@@ -3586,7 +3692,7 @@
       if (gameState.currentTrick && Array.isArray(gameState.currentTrick.plays)) {
         gameState.currentTrick.plays.forEach(play => {
           const slot = document.createElement('div');
-          slot.className = `trick-slot-${play.seat}`;
+          slot.className = `trick-slot-${getVisualSeat(play.seat)}`;
           slot.appendChild(renderCardEl(play.card, { compact:true, winner: gameState.currentTrick.winnerSeat === play.seat }));
           grid.appendChild(slot);
         });
@@ -3603,7 +3709,7 @@
         trickFlyRafId = requestAnimationFrame(() => {
           trickFlyRafId = null;
           if (!gameState || gameState.phase !== 'trickEnd' || gameState.turnId !== animTurnId) return;
-          const targetBadge = document.getElementById(`seat-${wSeat}`);
+          const targetBadge = document.getElementById(`seat-${getVisualSeat(wSeat)}`);
           if (!targetBadge || !grid) return;
           const gr = grid.getBoundingClientRect();
           const tr = targetBadge.getBoundingClientRect();
