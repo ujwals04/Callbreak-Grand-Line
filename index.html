@@ -1313,8 +1313,17 @@
       85% { opacity: 0.9; }
       100% { transform: translate(var(--fly-x, 0px), var(--fly-y, 0px)) scale(0.18); opacity: 0; }
     }
-    .trick-grid.fly-exact {
-      animation: flyToTarget 0.62s 0.2s cubic-bezier(.35, 0, .2, 1) forwards;
+    #trickGrid {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+    .trick-fly-clone {
+      position: fixed;
+      z-index: 40;
+      pointer-events: none;
+      margin: 0 !important;
+      animation: flyToTarget 0.58s 0.14s cubic-bezier(.35, 0, .2, 1) forwards;
     }
 
     /* ---- REFERENCE-STYLE SCOREBOARD & TOP-LEFT MINI TOTAL TABLE ---- */
@@ -2366,6 +2375,7 @@
     let botTimer = null;
     let trickFlyRafId = null;
     let trickCollectTimerId = null;
+    let lastTrickFlyTurnId = -1;
     const logs = [];
 
     function countHumans() {
@@ -2433,7 +2443,7 @@
       } else if (gameState.phase === 'reshuffling') {
         hint.textContent = gameState.redealReason || 'Total bid under 10 — reshuffling round!';
       } else if (gameState.phase === 'trickEnd') {
-        botTimer = setTimeout(() => dispatch({ type:'ADVANCE_TRICK', expectedTurnId:tId }), 850);
+        botTimer = setTimeout(() => dispatch({ type:'ADVANCE_TRICK', expectedTurnId:tId }), 980);
       } else if (gameState.players[gameState.activeSeat].isBot && (gameState.phase === 'bidding' || gameState.phase === 'playing')) {
         botTimer = setTimeout(() => {
           const seat = gameState.activeSeat;
@@ -2512,7 +2522,11 @@
             : p.totalUnits;
           return `<td>${fmtUnits(estUnits)}</td>`;
         }).join('');
-        miniTbl.innerHTML = `<table><thead><tr><th>R${gameState.round}</th>${hdrs}</tr></thead><tbody><tr><td>Bid</td>${bids}</tr><tr><td>Est</td>${ests}</tr></tbody></table>`;
+        const totalBid = gameState.players.every(p => typeof p.bid === 'number')
+          ? gameState.players.reduce((sum, p) => sum + p.bid, 0)
+          : null;
+        const bidLabel = (!isBidding && totalBid !== null) ? `Bid (${totalBid})` : 'Bid';
+        miniTbl.innerHTML = `<table><thead><tr><th>R${gameState.round}</th>${hdrs}</tr></thead><tbody><tr><td>${bidLabel}</td>${bids}</tr><tr><td>Est</td>${ests}</tr></tbody></table>`;
       }
       if (trickFlyRafId !== null) {
         cancelAnimationFrame(trickFlyRafId);
@@ -2522,46 +2536,61 @@
         clearTimeout(trickCollectTimerId);
         trickCollectTimerId = null;
       }
+      if (gameState.phase !== 'trickEnd') {
+        document.querySelectorAll('.trick-fly-clone').forEach(el => el.remove());
+      }
       const grid = document.getElementById('trickGrid');
       grid.className = 'trick-grid';
-      grid.style.removeProperty('--fly-x');
-      grid.style.removeProperty('--fly-y');
-      grid.style.opacity = '';
-      grid.style.transform = '';
       grid.innerHTML = '';
-      if (gameState.phase === 'trickEnd' && gameState.currentTrick && gameState.currentTrick.winnerSeat !== null) {
+      if (gameState.currentTrick && Array.isArray(gameState.currentTrick.plays)) {
+        gameState.currentTrick.plays.forEach(play => {
+          const slot = document.createElement('div');
+          slot.className = `trick-slot-${play.seat}`;
+          slot.appendChild(renderCardEl(play.card, { compact:true, winner: gameState.currentTrick.winnerSeat === play.seat }));
+          grid.appendChild(slot);
+        });
+      }
+      if (
+        gameState.phase === 'trickEnd' &&
+        gameState.currentTrick &&
+        gameState.currentTrick.winnerSeat !== null &&
+        lastTrickFlyTurnId !== gameState.turnId
+      ) {
+        lastTrickFlyTurnId = gameState.turnId;
         const wSeat = gameState.currentTrick.winnerSeat;
         const animTurnId = gameState.turnId;
         trickFlyRafId = requestAnimationFrame(() => {
           trickFlyRafId = null;
           if (!gameState || gameState.phase !== 'trickEnd' || gameState.turnId !== animTurnId) return;
           const targetBadge = document.getElementById(`seat-${wSeat}`);
-          if (targetBadge && grid) {
-            const gr = grid.getBoundingClientRect();
-            const tr = targetBadge.getBoundingClientRect();
-            const dx = (tr.left + tr.width / 2) - (gr.left + gr.width / 2);
-            const dy = (tr.top + tr.height / 2) - (gr.top + gr.height / 2);
-            grid.style.setProperty('--fly-x', `${dx.toFixed(1)}px`);
-            grid.style.setProperty('--fly-y', `${dy.toFixed(1)}px`);
-            grid.classList.add('fly-exact');
-            trickCollectTimerId = setTimeout(() => {
-              trickCollectTimerId = null;
-              if (!targetBadge) return;
-              targetBadge.classList.remove('collecting');
-              void targetBadge.offsetWidth;
-              targetBadge.classList.add('collecting');
-            }, 680);
-          } else {
-            grid.classList.add(`fly-${wSeat}`);
-          }
-        });
-      }
-      if (gameState.currentTrick) {
-        gameState.currentTrick.plays.forEach(play => {
-          const slot = document.createElement('div');
-          slot.className = `trick-slot-${play.seat}`;
-          slot.appendChild(renderCardEl(play.card, { compact:true, winner: gameState.currentTrick.winnerSeat === play.seat }));
-          grid.appendChild(slot);
+          if (!targetBadge || !grid) return;
+          const gr = grid.getBoundingClientRect();
+          const tr = targetBadge.getBoundingClientRect();
+          if (gr.width === 0 || tr.width === 0) return;
+          const dx = (tr.left + tr.width / 2) - (gr.left + gr.width / 2);
+          const dy = (tr.top + tr.height / 2) - (gr.top + gr.height / 2);
+          const clone = grid.cloneNode(true);
+          clone.removeAttribute('id');
+          clone.className = 'trick-grid trick-fly-clone';
+          clone.style.left = `${gr.left}px`;
+          clone.style.top = `${gr.top}px`;
+          clone.style.width = `${gr.width}px`;
+          clone.style.height = `${gr.height}px`;
+          clone.style.setProperty('--fly-x', `${dx.toFixed(1)}px`);
+          clone.style.setProperty('--fly-y', `${dy.toFixed(1)}px`);
+          document.body.appendChild(clone);
+          grid.innerHTML = '';
+          const cleanupClone = () => { if (clone.parentNode) clone.remove(); };
+          clone.addEventListener('animationend', cleanupClone, { once: true });
+          setTimeout(cleanupClone, 900);
+          trickCollectTimerId = setTimeout(() => {
+            trickCollectTimerId = null;
+            const liveBadge = document.getElementById(`seat-${wSeat}`);
+            if (!liveBadge) return;
+            liveBadge.classList.remove('collecting');
+            void liveBadge.offsetWidth;
+            liveBadge.classList.add('collecting');
+          }, 640);
         });
       }
 
@@ -2944,6 +2973,14 @@
             if (gameState && gameState.phase !== 'dealing') {
               conn.send({ type: 'GAME_SYNC', state: buildClientViewState(gameState, openIdx), triggerHaki: false });
             }
+          } else if (msg.type === 'REQUEST_SYNC' && typeof conn.seatAssigned === 'number') {
+            if (matchActive) {
+              conn.send({
+                type: 'GAME_SYNC',
+                state: buildClientViewState(gameState, conn.seatAssigned),
+                triggerHaki: false,
+              });
+            }
           } else if (msg.type === 'PLAYER_ACTION' && typeof conn.seatAssigned === 'number') {
             const action = msg.action;
             if (!action || action.seat !== conn.seatAssigned) return;
@@ -3050,6 +3087,17 @@
           } else if (msg.type === 'MATCH_ENDED') {
             exitGameToLobby(msg.reason || 'Host ended the match.');
           } else if (msg.type === 'GAME_SYNC' && msg.state) {
+            if (
+              matchActive &&
+              gameState &&
+              msg.state.roomCode === gameState.roomCode &&
+              msg.state.round === gameState.round &&
+              typeof msg.state.turnId === 'number' &&
+              typeof gameState.turnId === 'number' &&
+              msg.state.turnId < gameState.turnId
+            ) {
+              return;
+            }
             matchActive = true;
             updateMatchNavUI();
             gameState = msg.state;
