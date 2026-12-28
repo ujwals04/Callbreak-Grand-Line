@@ -1612,10 +1612,124 @@
       pointer-events: auto;
       max-width: 100%;
     }
+
+    /* ---- MOBILE LANDSCAPE ROTATE PROMPT ---- */
+    #rotateOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #0b3c5d 0%, #09263a 55%, #1e120a 100%);
+      color: var(--parchment);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+    #rotateOverlay.active { display: flex; }
+    .rotate-phone-icon {
+      width: 68px;
+      height: 68px;
+      animation: rotatePhoneHint 2s ease-in-out infinite;
+      filter: drop-shadow(0 4px 12px rgba(245, 183, 0, 0.45));
+    }
+    @keyframes rotatePhoneHint {
+      0%, 20% { transform: rotate(0deg); }
+      55%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    #rotateOverlay h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold-light);
+      text-shadow: 2px 2px 0 #1e120a;
+    }
+    #rotateOverlay p {
+      margin: 0;
+      max-width: 290px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #f7e6c4;
+      font-weight: 700;
+    }
+
+    /* ---- LOBBY LANDING CHOICE / HOST / JOIN PANELS ---- */
+    .lobby-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .lobby-panel.active { display: flex; }
+    .lobby-choice-btns {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 14px 0 6px;
+      width: 100%;
+    }
+    .lobby-big-btn {
+      min-width: 210px;
+      padding: 16px 26px;
+      font-size: 16px;
+      border-radius: 14px;
+      border-width: 3px;
+      letter-spacing: 0.6px;
+    }
+    .lobby-back-row {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+    }
+    .lobby-join-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 18px;
+      width: min(100%, 360px);
+      background: rgba(10, 4, 4, 0.38);
+      border: 2px solid rgba(255, 224, 102, 0.35);
+      border-radius: 14px;
+      margin: 8px 0;
+    }
+    .lobby-join-card input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 16px;
+      text-align: center;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: #fff;
+      color: var(--ink);
+    }
+    @media (max-width: 520px) {
+      .lobby-big-btn { min-width: 150px; padding: 12px 18px; font-size: 14px; }
+    }
   </style>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
+  <div id="rotateOverlay" aria-live="polite">
+    <svg class="rotate-phone-icon" viewBox="0 0 64 64" fill="none">
+      <rect x="18" y="6" width="28" height="52" rx="5" fill="#140b11" stroke="#ffe066" stroke-width="3.5"/>
+      <line x1="27" y1="51" x2="37" y2="51" stroke="#ffe066" stroke-width="3" stroke-linecap="round"/>
+      <path d="M51 20 A22 22 0 0 1 51 44" stroke="#ff5964" stroke-width="3" stroke-linecap="round"/>
+      <polyline points="47,40 51,45 56,41" stroke="#ff5964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2>Rotate Your Phone</h2>
+    <p>Please turn your phone sideways to landscape mode for the best Callbreak table view.</p>
+    <button class="btn primary" id="btnForceLandscape" type="button">Switch to Landscape</button>
+  </div>
+
   <!-- LOGIN / FIRST-TIME ACCOUNT GATE -->
   <div class="auth-gate" id="authGate">
     <div class="auth-card" id="authForm">
@@ -1663,34 +1777,49 @@
       <div class="invite-shell">
         <div class="invite-meta-pill">Invite Mode &nbsp;|&nbsp; 5 Rounds &nbsp;|&nbsp; ♠ Haki</div>
         <div class="stats-bar" id="lobbyStatsBar">Matches: <strong>0</strong> &nbsp;|&nbsp; Wins: <strong>0</strong> &nbsp;|&nbsp; Losses: <strong>0</strong></div>
-        <div class="invite-heading" id="inviteHeading">Waiting for crew to join...</div>
 
-        <div class="invite-slots" id="inviteSlotsGrid"></div>
-
-
-
-        <div id="netStatusPill" style="font-size:12px; font-weight:800; color:#fde68a; background:rgba(10,4,4,0.6); border:1.5px solid rgba(255,224,102,0.4); border-radius:999px; padding:4px 12px;">
-          Hosting room locally — waiting for PeerJS...
+        <!-- LANDING CHOICE PAGE -->
+        <div class="lobby-panel active" id="lobbyChoicePanel">
+          <div class="lobby-choice-btns">
+            <button class="btn primary lobby-big-btn" id="btnChooseHost" type="button">Host a Game</button>
+            <button class="btn lobby-big-btn" id="btnChooseJoin" type="button">Join With Code</button>
+          </div>
+          <button class="btn" id="btnInstallApp" type="button" style="display:none; background:#15803d; color:#fff; padding:9px 18px; font-size:13px;">
+            Install App on Phone
+          </button>
         </div>
 
-        <div class="invite-controls">
-          <input type="text" id="seedInput" value="" aria-label="Your Room Code" />
-          <button class="btn" id="btnRandomSeed" type="button">New Code</button>
-          <button class="btn" id="btnCopyCodeOnly" type="button">Copy Code</button>
-          <button class="btn primary" id="btnCopyRoom" type="button">Copy Invite Link</button>
+        <!-- CREATE ROOM / WAITING ROOM PAGE -->
+        <div class="lobby-panel" id="lobbyHostPanel">
+          <div class="lobby-back-row">
+            <button class="btn" id="btnLobbyBackHost" type="button" style="padding:5px 12px; font-size:11px;">← Back</button>
+          </div>
+          <div class="invite-heading" id="inviteHeading">Waiting for crew to join...</div>
+          <div class="invite-slots" id="inviteSlotsGrid"></div>
+          <div id="netStatusPill" style="font-size:12px; font-weight:800; color:#fde68a; background:rgba(10,4,4,0.6); border:1.5px solid rgba(255,224,102,0.4); border-radius:999px; padding:4px 12px;">
+            Ready to host room...
+          </div>
+          <div class="invite-controls">
+            <input type="text" id="seedInput" value="" aria-label="Your Room Code" />
+            <button class="btn" id="btnRandomSeed" type="button">New Code</button>
+            <button class="btn" id="btnCopyCodeOnly" type="button">Copy Code</button>
+            <button class="btn primary" id="btnCopyRoom" type="button">Copy Invite Link</button>
+          </div>
+          <button class="btn primary" id="btnStartMatch" style="padding:12px 26px; font-size:15px;">
+            Start Match
+          </button>
         </div>
 
-        <div class="invite-controls" style="margin-top:2px; padding-top:10px; border-top:1.5px dashed rgba(255,224,102,0.35);">
-          <input type="text" id="joinCodeInput" placeholder="Enter invite code" aria-label="Join with Invite Code" style="text-transform:uppercase;" />
-          <button class="btn primary" id="btnJoinRoom" type="button">Join With Code</button>
+        <!-- JOIN WITH CODE PAGE (ONLY CODE INPUT + JOIN BUTTON) -->
+        <div class="lobby-panel" id="lobbyJoinPanel">
+          <div class="lobby-back-row">
+            <button class="btn" id="btnLobbyBackJoin" type="button" style="padding:5px 12px; font-size:11px;">← Back</button>
+          </div>
+          <div class="lobby-join-card">
+            <input type="text" id="joinCodeInput" placeholder="ENTER GAME CODE" aria-label="Enter Game Code" autocomplete="off" />
+            <button class="btn primary" id="btnJoinRoom" type="button" style="width:100%; padding:11px 18px; font-size:15px;">Join</button>
+          </div>
         </div>
-
-        <button class="btn" id="btnInstallApp" type="button" style="display:none; background:#15803d; color:#fff; padding:9px 18px; font-size:13px;">
-          Install App on Phone
-        </button>
-        <button class="btn primary" id="btnStartMatch" style="padding:12px 26px; font-size:15px;">
-          Start Match
-        </button>
       </div>
     </section>
 
@@ -3101,6 +3230,7 @@
               }
             }
             hideConnecting();
+            setLobbyMode('host');
             setNetStatus(`Connected to Host (Room ${roomCode}) — Waiting for Host to start.`);
             renderLobbyConfigs();
           } else if (msg.type === 'MATCH_ENDED') {
@@ -3198,7 +3328,10 @@
       gameState = createInitialState(freshCode);
       updateMatchNavUI();
       switchTab('Lobby');
-      if (currentUser) startHostRoom(freshCode);
+      cleanupPeer();
+      isRoomHost = true;
+      mySeatIndex = 0;
+      setLobbyMode('choice');
       if (noticeText) setNetStatus(noticeText, true);
     }
 
@@ -3627,6 +3760,56 @@
       return Object.keys(accounts).find(k => k.toLowerCase() === target) || null;
     }
 
+
+    function setLobbyMode(mode) {
+      const panels = {
+        choice: document.getElementById('lobbyChoicePanel'),
+        host: document.getElementById('lobbyHostPanel'),
+        join: document.getElementById('lobbyJoinPanel'),
+      };
+      Object.entries(panels).forEach(([k, el]) => {
+        if (el) el.classList.toggle('active', k === mode);
+      });
+      if (mode === 'join') {
+        const inp = document.getElementById('joinCodeInput');
+        if (inp) setTimeout(() => inp.focus(), 60);
+      }
+    }
+
+    const _btnChooseHost = document.getElementById('btnChooseHost');
+    if (_btnChooseHost) {
+      _btnChooseHost.addEventListener('click', () => {
+        setLobbyMode('host');
+        if (!isRoomHost || !peer || peer.destroyed) {
+          startHostRoom(generateUniqueRoomCode());
+        } else {
+          renderLobbyConfigs();
+        }
+      });
+    }
+    const _btnChooseJoin = document.getElementById('btnChooseJoin');
+    if (_btnChooseJoin) {
+      _btnChooseJoin.addEventListener('click', () => {
+        setLobbyMode('join');
+      });
+    }
+    const _btnBackHost = document.getElementById('btnLobbyBackHost');
+    if (_btnBackHost) {
+      _btnBackHost.addEventListener('click', () => {
+        cleanupPeer();
+        isRoomHost = true;
+        mySeatIndex = 0;
+        roomCode = generateUniqueRoomCode();
+        setLobbyMode('choice');
+      });
+    }
+    const _btnBackJoin = document.getElementById('btnLobbyBackJoin');
+    if (_btnBackJoin) {
+      _btnBackJoin.addEventListener('click', () => {
+        setLobbyMode('choice');
+      });
+    }
+
     function finishAuth(username) {
       document.getElementById('authError').textContent = '';
       const acctsSync = loadAccounts();
@@ -3644,7 +3827,7 @@
         pendingAutoJoinCode = null;
         joinRoomByCode(c);
       } else {
-        startHostRoom(roomCode);
+        setLobbyMode('choice');
       }
     }
 
@@ -3860,7 +4043,7 @@
         pendingAutoJoinCode = null;
         joinRoomByCode(c);
       } else {
-        startHostRoom(roomCode);
+        setLobbyMode('choice');
       }
     }
 
@@ -3892,6 +4075,70 @@
         _installBtn.style.display = 'none';
       };
     }
+
+    // ---- MOBILE AUTO-LANDSCAPE LOCK & ROTATE PROMPT ----
+    (function initLandscapeGate() {
+      const overlay = document.getElementById('rotateOverlay');
+      const btn = document.getElementById('btnForceLandscape');
+      if (!overlay) return;
+
+      function isMobileTouch() {
+        const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const smallEdge = Math.min(window.innerWidth, window.innerHeight) <= 768;
+        return coarse || smallEdge;
+      }
+
+      function isPortrait() {
+        return window.innerHeight > window.innerWidth;
+      }
+
+      function updateRotateOverlay() {
+        const shouldShow = isMobileTouch() && isPortrait();
+        overlay.classList.toggle('active', shouldShow);
+      }
+
+      async function tryLockLandscape(withFullscreen = false) {
+        if (!isMobileTouch()) return false;
+        try {
+          if (withFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen().catch(() => {});
+          }
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            await screen.orientation.lock('landscape');
+            updateRotateOverlay();
+            return true;
+          }
+        } catch (_e) {
+          // Permission denied or unsupported (e.g. iOS Safari) — rotate overlay will guide the user
+        }
+        updateRotateOverlay();
+        return false;
+      }
+
+      // Attempt auto-rotate on initial load
+      tryLockLandscape(false);
+      updateRotateOverlay();
+
+      // Re-check whenever device orientation or viewport changes
+      window.addEventListener('resize', updateRotateOverlay);
+      window.addEventListener('orientationchange', () => setTimeout(updateRotateOverlay, 120));
+
+      // First user tap can also satisfy browser gesture requirement for orientation lock
+      const gestureUnlock = () => {
+        if (isMobileTouch() && isPortrait()) tryLockLandscape(false);
+      };
+      document.addEventListener('pointerdown', gestureUnlock, { once: true, passive: true });
+
+      if (btn) {
+        btn.addEventListener('click', async () => {
+          const ok = await tryLockLandscape(true);
+          if (!ok && isPortrait()) {
+            const p = overlay.querySelector('p');
+            if (p) p.textContent = 'Auto-rotate is blocked by your browser or phone settings. Please turn off portrait lock and rotate your phone sideways.';
+          }
+        });
+      }
+    })();
   </script>
   <div class="haki-overlay" id="hakiOverlay" aria-hidden="true">
     <div class="haki-ring r1"></div>
