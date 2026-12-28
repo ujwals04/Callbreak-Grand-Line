@@ -1424,19 +1424,44 @@
     function getLegalCards(hand, plays) {
       if (plays.length === 0) return hand;
       const leadSuit = plays[0].card.suit;
-      const sameSuit = hand.filter(c => c.suit === leadSuit);
-      if (sameSuit.length > 0) return sameSuit;
-      const spades = hand.filter(c => c.suit === 'spades');
-      if (spades.length === 0) return hand;
+
+      // Determine current trick-winning card on the table
       let highTrump = null;
+      let highLead = plays[0].card.rank;
       for (const p of plays) {
         if (p.card.suit === 'spades' && (highTrump === null || p.card.rank > highTrump)) {
           highTrump = p.card.rank;
         }
+        if (p.card.suit === leadSuit && p.card.rank > highLead) {
+          highLead = p.card.rank;
+        }
       }
-      if (highTrump === null) return spades;
-      const higher = spades.filter(c => c.rank > highTrump);
-      return higher.length > 0 ? higher : spades;
+
+      // 1. Follow Suit & Must-Beat rule
+      const sameSuit = hand.filter(c => c.suit === leadSuit);
+      if (sameSuit.length > 0) {
+        if (leadSuit === 'spades') {
+          const higherSpades = sameSuit.filter(c => c.rank > highTrump);
+          return higherSpades.length > 0 ? higherSpades : sameSuit;
+        }
+        // Only enforce beating leadSuit if no spade is currently winning the trick
+        if (highTrump === null) {
+          const higherLead = sameSuit.filter(c => c.rank > highLead);
+          return higherLead.length > 0 ? higherLead : sameSuit;
+        }
+        return sameSuit;
+      }
+
+      // 2. Trumping (Cutting): void in leadSuit, must play Spade (and beat winning Spade if possible)
+      const spades = hand.filter(c => c.suit === 'spades');
+      if (spades.length > 0) {
+        if (highTrump === null) return spades;
+        const higherSpades = spades.filter(c => c.rank > highTrump);
+        return higherSpades.length > 0 ? higherSpades : spades;
+      }
+
+      // 3. Discarding: void in both leadSuit and Spades
+      return hand;
     }
 
     function resolveTrickWinner(plays) {
@@ -1697,7 +1722,7 @@
         const hand = state.players[action.seat].hand;
         if (!hand.some(c => c.id === action.cardId)) return { valid:false, code:'CARD_NOT_IN_HAND', message:`Card missing from hand` };
         if (!getLegalCards(hand, state.currentTrick.plays).some(c => c.id === action.cardId)) {
-          return { valid:false, code:'ILLEGAL_CARD_PLAY', message:`Violates follow-suit/overtrump rules` };
+          return { valid:false, code:'ILLEGAL_CARD_PLAY', message:`Violates follow-suit, must-beat, or trump rules` };
         }
       }
       return { valid:true };
@@ -1943,7 +1968,7 @@
       if (gameState.phase === 'bidding' && !activePlayer.isBot) {
         hint.textContent = `${activePlayer.name}, declare your bid (1–8) before the voyage begins!`;
       } else if (gameState.phase === 'playing' && !activePlayer.isBot) {
-        hint.textContent = `${activePlayer.name}'s turn — tap a highlighted card once to select, twice to play.`;
+        hint.textContent = `${activePlayer.name}'s turn — must follow suit & beat winning card if possible. Tap a glowing card twice to play.`;
       } else if (gameState.phase === 'trickEnd') {
         hint.textContent = `★ Trick won by ${gameState.players[gameState.currentTrick.winnerSeat].name}!`;
       } else {
@@ -2810,28 +2835,36 @@
     // ---- RULES ONE-POINT SLIDER ----
     const GAME_RULES = [
       {
-        title: 'Deck & Rounds',
-        body: '4 players, 52-card deck, 5 rounds total, and 13 tricks per round. Spades (♠) are always the trump suit.',
+        title: 'Overview & Structure',
+        body: '4 individual players (no partnerships), standard 52-card deck, 5 deals (rounds), and 13 tricks per deal. Highest cumulative score wins.',
       },
       {
-        title: 'Bidding Phase',
-        body: 'Each player bids how many tricks (1 to 8) they will win in that round before the first card is led.',
+        title: 'Card Rank & Trump',
+        body: 'Rank high to low: A, K, Q, J, 10, 9, 8, 7, 6, 5, 4, 3, 2. Spades (♠) are permanently trump and beat any non-spade card.',
       },
       {
-        title: 'Follow Suit Rule',
-        body: 'If you hold a card of the led suit, you must play one of that suit.',
+        title: 'Dealing & Bidding',
+        body: '13 cards are dealt to each player. Before Trick 1, call your bid (1 to 8) for how many tricks you expect to win.',
       },
       {
-        title: 'Trump & Overtrump',
-        body: 'If void in the led suit and holding Spades, you must play a Spade — and beat the highest Spade on the table if possible.',
+        title: 'Follow Suit & Must-Beat',
+        body: 'If you hold the led suit, you must follow suit — and you must play a card higher than the current winning card if you hold one.',
       },
       {
-        title: 'Winning a Trick',
-        body: 'The highest Spade wins if any Spade was played; otherwise the highest card of the led suit wins and leads next.',
+        title: 'Trumping (Cutting)',
+        body: 'If void in the led suit, you must play a Spade (♠) if you hold one, beating any winning Spade already on the table if possible.',
       },
       {
-        title: 'Scoring System',
-        body: 'Hit your bid: +bid + 0.1 per extra trick (e.g., bid 4, win 6 = 4.2). Miss your bid: lose your bid (e.g., bid 4, win 3 = −4.0).',
+        title: 'Discarding & Trick Winner',
+        body: 'Only discard another suit if void in both led suit and Spades. Highest Spade wins; otherwise highest card of the led suit wins.',
+      },
+      {
+        title: 'Standard Scoring',
+        body: 'Bid met: +1.0 per bid (bid 3, win 3 = +3.0). Overtricks: +0.1 each (bid 3, win 5 = +3.2). Missed bid: −1.0 per bid (bid 3, win 2 = −3.0).',
+      },
+      {
+        title: 'Variants & House Notes',
+        body: 'This table enforces strict Must-Beat and +0.1 overtricks. Standard bid range is 1–8; some regional games vary direction or bonuses.',
       },
     ];
     let currentRuleIdx = 0;
