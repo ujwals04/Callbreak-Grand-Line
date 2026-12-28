@@ -627,10 +627,8 @@
       75% { transform: scale(1.0); opacity: 1; letter-spacing: 3px; }
       100% { transform: scale(1.35); opacity: 0; letter-spacing: 8px; }
     }
-    body.haki-shaking {
-      animation: hakiShake 0.85s cubic-bezier(.36,.07,.19,.97) both;
-    }
-    .haki-overlay {
+    body.haki-shaking { animation: none !important; }
+    .haki-overlay { display: none !important;
       position: fixed;
       inset: 0;
       z-index: 9999;
@@ -1403,7 +1401,7 @@
       height: 36px;
       border-radius: 50%;
       border: 2px solid var(--ink);
-      background: #fff7e6;
+      background: #ffffff;
       overflow: hidden;
       flex-shrink: 0;
       box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
@@ -2790,7 +2788,7 @@
     <!-- LOBBY / INVITE ROOM VIEW -->
     <section class="view active" id="viewLobby">
       <div class="invite-shell">
-        <div class="invite-meta-pill">Invite Mode &nbsp;|&nbsp; 5 Rounds &nbsp;|&nbsp; ♠ Haki</div>
+        <div class="invite-meta-pill">Invite Mode &nbsp;|&nbsp; 5 Rounds &nbsp;|&nbsp; ♠ Trump</div>
         <div class="stats-bar" id="lobbyStatsBar">Matches: <strong>0</strong> &nbsp;|&nbsp; Wins: <strong>0</strong> &nbsp;|&nbsp; Losses: <strong>0</strong></div>
 
         <!-- LANDING CHOICE PAGE -->
@@ -3321,7 +3319,7 @@
               <stop offset="100%" stop-color="#f59e0b"/>
             </radialGradient>
           </defs>
-          <rect width="100" height="100" fill="url(#bgMugi)"/>
+          <rect width="100" height="100" fill="#ffffff"/>
           <!-- Neck & Red Vest -->
           <path d="M18 100 C20 78, 34 72, 50 72 C66 72, 80 78, 82 100 Z" fill="#dc2626" stroke="#18100a" stroke-width="2.6"/>
           <path d="M40 72 L50 86 L60 72" fill="#f7cfa8" stroke="#18100a" stroke-width="2"/>
@@ -3360,7 +3358,7 @@
       const portraits = [
         // 0: Emerald Swordsman (spiky green hair, serious brow, eye scar)
         `<svg class="avatar-svg" viewBox="0 0 100 100" aria-label="Swordsman">
-          <rect width="100" height="100" fill="#86efac"/>
+          <rect width="100" height="100" fill="#ffffff"/>
           <path d="M16 100 C20 77, 35 72, 50 72 C65 72, 80 77, 84 100 Z" fill="#166534" stroke="#142318" stroke-width="2.6"/>
           <path d="M39 72 L50 86 L61 72" fill="#eab308" stroke="#142318" stroke-width="2"/>
           <path d="M31 40 C31 28, 69 28, 69 40 C69 59, 60 70, 50 71 C40 70, 31 59, 31 40 Z" fill="#f7cfb0" stroke="#142318" stroke-width="2.4"/>
@@ -3374,7 +3372,7 @@
         </svg>`,
         // 1: Tangerine Navigator (warm orange hair, bright eyes, blue top)
         `<svg class="avatar-svg" viewBox="0 0 100 100" aria-label="Navigator">
-          <rect width="100" height="100" fill="#fed7aa"/>
+          <rect width="100" height="100" fill="#ffffff"/>
           <path d="M20 75 C14 45, 22 14, 50 14 C78 14, 86 45, 80 75 Z" fill="#ea580c" stroke="#1e120a" stroke-width="2.4"/>
           <path d="M22 100 C25 79, 36 73, 50 73 C64 73, 75 79, 78 100 Z" fill="#0284c7" stroke="#1e120a" stroke-width="2.5"/>
           <path d="M32 41 C32 28, 68 28, 68 41 C68 58, 60 70, 50 71 C40 70, 32 58, 32 41 Z" fill="#fde0c5" stroke="#1e120a" stroke-width="2.3"/>
@@ -3389,7 +3387,7 @@
         </svg>`,
         // 2: Golden Cook (swept blond hair, dark suit, red tie)
         `<svg class="avatar-svg" viewBox="0 0 100 100" aria-label="Cook">
-          <rect width="100" height="100" fill="#fef08a"/>
+          <rect width="100" height="100" fill="#ffffff"/>
           <path d="M18 100 C21 77, 36 72, 50 72 C64 72, 79 77, 82 100 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.6"/>
           <polygon points="50,74 44,96 56,96" fill="#dc2626" stroke="#0f172a" stroke-width="1.8"/>
           <path d="M31 40 C31 28, 69 28, 69 40 C69 59, 60 70, 50 71 C40 70, 31 59, 31 40 Z" fill="#fbd3b0" stroke="#0f172a" stroke-width="2.3"/>
@@ -3401,7 +3399,7 @@
         </svg>`,
         // 3: Sniper Marksman (curly black hair, blue goggles)
         `<svg class="avatar-svg" viewBox="0 0 100 100" aria-label="Sniper">
-          <rect width="100" height="100" fill="#fde68a"/>
+          <rect width="100" height="100" fill="#ffffff"/>
           <circle cx="50" cy="34" r="28" fill="#1c1917" stroke="#0c0a09" stroke-width="2"/>
           <path d="M18 100 C22 77, 36 72, 50 72 C64 72, 78 77, 82 100 Z" fill="#92400e" stroke="#1c1917" stroke-width="2.5"/>
           <path d="M31 40 C31 28, 69 28, 69 40 C69 58, 60 70, 50 71 C40 70, 31 58, 31 40 Z" fill="#e5b887" stroke="#1c1917" stroke-width="2.3"/>
@@ -3417,7 +3415,7 @@
         </svg>`,
         // 4: Pink-Hat Doctor (big cute eyes, pink cross hat)
         `<svg class="avatar-svg" viewBox="0 0 100 100" aria-label="Doctor">
-          <rect width="100" height="100" fill="#fbcfe8"/>
+          <rect width="100" height="100" fill="#ffffff"/>
           <path d="M20 100 C24 78, 36 72, 50 72 C64 72, 76 78, 80 100 Z" fill="#2563eb" stroke="#1e120a" stroke-width="2.5"/>
           <path d="M32 45 C32 33, 68 33, 68 45 C68 60, 60 70, 50 71 C40 70, 32 60, 32 45 Z" fill="#fbd8b8" stroke="#1e120a" stroke-width="2.3"/>
           <ellipse cx="50" cy="36" rx="30" ry="8" fill="#ec4899" stroke="#1e120a" stroke-width="2.4"/>
@@ -3434,7 +3432,7 @@
         </svg>`,
         // 5: Violet Scholar (long dark hair, sleek shades)
         `<svg class="avatar-svg" viewBox="0 0 100 100" aria-label="Scholar">
-          <rect width="100" height="100" fill="#ddd6fe"/>
+          <rect width="100" height="100" fill="#ffffff"/>
           <path d="M18 82 C14 40, 24 14, 50 14 C76 14, 86 40, 82 82 Z" fill="#1e1b4b" stroke="#0f172a" stroke-width="2.4"/>
           <path d="M22 100 C24 78, 36 73, 50 73 C64 73, 76 78, 78 100 Z" fill="#6d28d9" stroke="#0f172a" stroke-width="2.4"/>
           <path d="M33 41 C33 29, 67 29, 67 41 C67 58, 59 70, 50 71 C41 70, 33 58, 33 41 Z" fill="#fde4cf" stroke="#0f172a" stroke-width="2.2"/>
@@ -3463,7 +3461,7 @@
             <stop offset="100%" stop-color="#475569"/>
           </linearGradient>
         </defs>
-        <rect width="100" height="100" fill="#1e293b"/>
+        <rect width="100" height="100" fill="#ffffff"/>
         <!-- Antenna -->
         <line x1="50" y1="14" x2="50" y2="27" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
         <circle cx="50" cy="12" r="5" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
@@ -3899,6 +3897,16 @@
             dispatch({ type:'PLAY_CARD', expectedTurnId:tId, seat, cardId:c.id });
           }
         }, 420);
+      } else if (gameState.phase === 'playing' && !gameState.players[gameState.activeSeat].isBot && gameState.players[gameState.activeSeat].hand.length === 1) {
+        // Auto-play the last forced card of the round (without activating inactivity autoPlayMode)
+        const seat = gameState.activeSeat;
+        botTimer = setTimeout(() => {
+          if (!gameState || gameState.phase !== 'playing' || gameState.turnId !== tId || gameState.activeSeat !== seat) return;
+          const lastCard = gameState.players[seat].hand[0];
+          if (lastCard) {
+            dispatch({ type:'PLAY_CARD', expectedTurnId:tId, seat, cardId:lastCard.id });
+          }
+        }, 550);
       } else if (!gameState.players[gameState.activeSeat].isBot && (gameState.phase === 'playing' || gameState.phase === 'bidding')) {
         // First timeout: 30s -> activates autoPlayMode. Subsequent turns while in autoPlayMode: 15s until player moves manually.
         const inactiveSeat = gameState.activeSeat;
@@ -4107,16 +4115,8 @@
       const overlay = document.getElementById('overlayArea');
       overlay.innerHTML = '';
       overlay.classList.remove('sb-fullscreen');
-      if (gameState.phase === 'roundEnd' && lastHakiTurnId !== gameState.turnId) {
-        lastHakiTurnId = gameState.turnId;
-        triggerHakiBurst(false); // Round end: Haki animation ONLY (no sound)
-      }
       if (gameState.phase === 'matchEnd') {
         recordMatchOutcome();
-        if (lastHakiTurnId !== gameState.turnId) {
-          lastHakiTurnId = gameState.turnId;
-          triggerHakiBurst(true); // Match end: Haki animation + Shanks Haki sound!
-        }
       }
       if (gameState.phase === 'reshuffling') {
         const box = document.createElement('div');
@@ -4816,7 +4816,7 @@
             if (!document.getElementById('viewGame').classList.contains('active')) {
               switchTab('Game');
             }
-            if (msg.triggerHaki) triggerHakiBurst();
+            /* Haki animation disabled */
             render();
           }
         });
@@ -5198,22 +5198,7 @@
       }
     }
 
-    function triggerHakiBurst(withSound = true) {
-      const overlay = document.getElementById('hakiOverlay');
-      if (overlay) {
-        overlay.classList.remove('active');
-        void overlay.offsetWidth;
-        overlay.classList.add('active');
-      }
-      document.body.classList.remove('haki-shaking');
-      void document.body.offsetWidth;
-      document.body.classList.add('haki-shaking');
-      if (withSound) playHakiSound();
-      setTimeout(() => {
-        if (overlay) overlay.classList.remove('active');
-        document.body.classList.remove('haki-shaking');
-      }, 1550);
-    }
+    function triggerHakiBurst() { /* disabled */ }
 
 
 
