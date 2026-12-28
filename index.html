@@ -2380,6 +2380,11 @@
     /* ---- ALWAYS CENTERED TABLE & NON-OVERLAPPING PLAYER/CARD LAYOUT ---- */
     #viewGame .table-mat {
       position: relative !important;
+      overflow: visible !important;
+      margin: 8px 0 !important;
+    }
+    #viewGame .table-mat::before {
+      border-radius: inherit !important;
       overflow: hidden !important;
     }
     #viewGame #seat-2,
@@ -2422,35 +2427,55 @@
 
     /* Compact horizontal top/bottom player pills on mobile landscape so cards NEVER touch player names */
     @media (max-height: 580px) {
-      #viewGame #seat-2 { top: 5px !important; }
-      #viewGame #seat-0 { bottom: 5px !important; }
+      #viewGame .table-mat {
+        margin: 10px 0 8px !important;
+      }
+      #viewGame #seat-2 { top: -11px !important; }
+      #viewGame #seat-0 { bottom: -11px !important; }
       #viewGame #seat-3 { left: 8px !important; }
       #viewGame #seat-1 { right: 8px !important; }
 
       #viewGame #seat-2,
       #viewGame #seat-0 {
+        display: inline-flex !important;
         flex-direction: row !important;
         align-items: center !important;
-        gap: 6px !important;
-        padding: 2px 9px !important;
+        justify-content: center !important;
+        gap: 7px !important;
+        padding: 3px 10px !important;
         min-width: 0 !important;
-        max-width: 220px !important;
-        height: 28px !important;
+        width: auto !important;
+        max-width: 280px !important;
+        height: auto !important;
+        min-height: 26px !important;
+        overflow: visible !important;
+        white-space: nowrap !important;
       }
       #viewGame #seat-2 .seat-top-media,
       #viewGame #seat-0 .seat-top-media {
+        display: inline-flex !important;
+        align-items: center !important;
         margin: 0 !important;
         gap: 3px !important;
+        flex: 0 0 auto !important;
       }
       #viewGame #seat-2 .seat-name,
       #viewGame #seat-0 .seat-name {
-        font-size: 10.5px !important;
+        font-size: 11px !important;
+        line-height: 1.1 !important;
         white-space: nowrap !important;
+        flex: 0 0 auto !important;
       }
       #viewGame #seat-2 .seat-meta,
       #viewGame #seat-0 .seat-meta {
-        font-size: 10px !important;
+        font-size: 11px !important;
+        line-height: 1.1 !important;
+        font-weight: 900 !important;
         white-space: nowrap !important;
+        flex: 0 0 auto !important;
+        padding: 1px 5px !important;
+        border-radius: 6px !important;
+        background: rgba(11, 79, 108, 0.12) !important;
       }
 
       #viewGame .trick-grid {
@@ -2476,6 +2501,38 @@
       #viewGame .card.compact .court-frame {
         inset: 18px 3px 3px 3px !important;
       }
+    }
+  
+    /* ---- POST-MATCH REMATCH READY BAR ---- */
+    .rematch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .rematch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1.5px solid var(--ink);
+      background: #fef3c7;
+      color: #78350f;
+    }
+    .rematch-chip.ready {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #16a34a;
+    }
+    .rematch-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
     }
   </style>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -3442,7 +3499,8 @@
         });
         const roundHistory = [...(state.roundHistory || []), { round: state.round, units: roundUnits, missed: roundMissed }];
         const over = state.round >= state.totalRounds;
-        return { ok:true, state: { ...state, phase: over ? 'matchEnd' : 'roundEnd', turnId:state.turnId + 1, players, roundHistory, currentTrick:null, completedTricks:completed } };
+        const rematchReady = over ? players.map(pl => !!pl.isBot) : undefined;
+        return { ok:true, state: { ...state, phase: over ? 'matchEnd' : 'roundEnd', turnId:state.turnId + 1, players, roundHistory, rematchReady, currentTrick:null, completedTricks:completed } };
       }
       if (action.type === 'START_NEXT_ROUND') {
         const nd = (state.dealerSeat + 1) % 4;
@@ -3804,18 +3862,91 @@
           ${subNote}
         `;
         if (isFinal) {
-          const btn = document.createElement('button');
-          btn.className = 'btn primary';
-          btn.style.width = '100%';
-          btn.textContent = 'Set Sail Again';
-          btn.onclick = () => {
-            matchRecorded = false;
-            lastHakiTurnId = -1;
-            gameState = createInitialState(roomCode);
-            revealedForTurnId = null;
-            render(); scheduleAuto();
+          const readyArr = Array.isArray(gameState.rematchReady)
+            ? gameState.rematchReady
+            : gameState.players.map(pl => !!pl.isBot);
+          const allReady = gameState.players.every((pl, idx) => pl.isBot || readyArr[idx]);
+          const mySeat = (typeof mySeatIndex === 'number' && mySeatIndex >= 0 && mySeatIndex < 4) ? mySeatIndex : 0;
+          const amIReady = !!readyArr[mySeat];
+
+          const readyBar = document.createElement('div');
+          readyBar.className = 'rematch-bar';
+          gameState.players.forEach((pl, idx) => {
+            const r = pl.isBot || !!readyArr[idx];
+            const chip = document.createElement('span');
+            chip.className = `rematch-chip ${r ? 'ready' : ''}`;
+            chip.textContent = `${pl.name}: ${r ? '✓ Ready' : 'Waiting'}`;
+            readyBar.appendChild(chip);
+          });
+          box.appendChild(readyBar);
+
+          const actions = document.createElement('div');
+          actions.className = 'rematch-actions';
+
+          const readyBtn = document.createElement('button');
+          readyBtn.className = amIReady ? 'btn' : 'btn primary';
+          readyBtn.style.width = '100%';
+          readyBtn.textContent = amIReady ? '✓ Ready (Tap to Cancel)' : 'Mark Ready';
+          readyBtn.onclick = () => {
+            const nextVal = !amIReady;
+            if (isRoomHost) {
+              const nextArr = readyArr.slice();
+              nextArr[mySeat] = nextVal;
+              gameState = { ...gameState, rematchReady: nextArr };
+              broadcastGameState(false);
+              render();
+            } else if (hostConn && hostConn.open) {
+              hostConn.send({ type: 'PLAYER_READY', seat: mySeat, ready: nextVal });
+            }
           };
-          box.appendChild(btn);
+          actions.appendChild(readyBtn);
+
+          if (isRoomHost) {
+            const startBtn = document.createElement('button');
+            startBtn.className = 'btn primary';
+            startBtn.style.width = '100%';
+            startBtn.disabled = !allReady;
+            startBtn.textContent = allReady ? 'Start New Game (Same Players)' : 'Waiting for all players to be ready...';
+            startBtn.onclick = () => {
+              if (!allReady) return;
+              matchRecorded = false;
+              lastHakiTurnId = -1;
+              const prevPlayers = gameState.players.map((pl, idx) => ({
+                seat: idx,
+                name: pl.name,
+                isBot: pl.isBot,
+                hand: [],
+                bid: null,
+                hasBid: false,
+                bidLocked: false,
+                tricksWon: 0,
+                totalUnits: 0,
+                totalWon: 0,
+                failed: 0,
+                autoPlayMode: false,
+              }));
+              const fresh = createInitialState(roomCode);
+              gameState = {
+                ...fresh,
+                players: prevPlayers,
+                roundHistory: [],
+                rematchReady: prevPlayers.map(pl => !!pl.isBot),
+              };
+              revealedForTurnId = null;
+              broadcastGameState(true);
+              triggerHakiBurst(true);
+              render();
+              scheduleAuto();
+            };
+            actions.appendChild(startBtn);
+          } else {
+            const note = document.createElement('div');
+            note.style.cssText = 'text-align:center; font-size:11px; font-weight:800; color:#4a3520;';
+            note.textContent = allReady ? 'All ready! Waiting for Host to start new game...' : 'Tap Mark Ready to play again with the same players.';
+            actions.appendChild(note);
+          }
+
+          box.appendChild(actions);
         }
         overlay.appendChild(box);
       }
@@ -4191,6 +4322,16 @@
                 triggerHaki: false,
               });
             }
+          } else if (msg.type === 'PLAYER_READY' && typeof conn.seatAssigned === 'number') {
+            const s = conn.seatAssigned;
+            if (gameState.phase !== 'matchEnd') return;
+            const prevArr = Array.isArray(gameState.rematchReady)
+              ? gameState.rematchReady.slice()
+              : gameState.players.map(pl => !!pl.isBot);
+            prevArr[s] = !!msg.ready;
+            gameState = { ...gameState, rematchReady: prevArr };
+            broadcastGameState(false);
+            render();
           } else if (msg.type === 'PLAYER_ACTION' && typeof conn.seatAssigned === 'number') {
             const action = msg.action;
             if (!action || action.seat !== conn.seatAssigned) return;
@@ -4317,6 +4458,10 @@
               (msg.state.phase === 'playing' && nextPlaysLen > prevPlaysLen) ||
               (msg.state.phase === 'trickEnd' && prevPhase !== 'trickEnd')
             );
+            if (prevPhase === 'matchEnd' && (msg.state.phase === 'dealing' || msg.state.phase === 'bidding')) {
+              matchRecorded = false;
+              lastHakiTurnId = -1;
+            }
             matchActive = true;
             updateMatchNavUI();
             gameState = msg.state;
