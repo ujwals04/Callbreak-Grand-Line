@@ -2169,11 +2169,29 @@
       }
 
       setNetStatus(`Opening room ${roomCode}...`);
-      const p = new window.Peer(roomPeerId(roomCode));
+      const ICE_CONFIG = {
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' },
+          ],
+        },
+        debug: 1,
+      };
+      const p = new window.Peer(roomPeerId(roomCode), ICE_CONFIG);
       peer = p;
 
       p.on('open', () => {
         setNetStatus(`Live Room ${roomCode} Ready — Share link or code!`);
+      });
+
+      p.on('disconnected', () => {
+        if (peer === p && !p.destroyed) {
+          setNetStatus(`Reconnecting room ${roomCode}...`);
+          setTimeout(() => { try { p.reconnect(); } catch (_e) {} }, 600);
+        }
       });
 
       p.on('error', (err) => {
@@ -2231,7 +2249,7 @@
       });
     }
 
-    function joinRoomByCode(code) {
+    function joinRoomByCode(code, attempt = 1) {
       if (!currentUser) {
         pendingAutoJoinCode = (code || '').trim().toUpperCase();
         return;
@@ -2239,6 +2257,11 @@
       const cleanCode = (code || '').trim().toUpperCase();
       if (!cleanCode) {
         setNetStatus('Enter an invite code first.', true);
+        return;
+      }
+      // Prevent Host from accidentally destroying their own room by joining their own code
+      if (isRoomHost && peer && !peer.destroyed && cleanCode === roomCode.toUpperCase()) {
+        setNetStatus(`You are already hosting room ${roomCode}. Share this code with a friend on another phone!`);
         return;
       }
       if (typeof window.Peer !== 'function') {
@@ -2254,16 +2277,29 @@
       if (inp) inp.value = roomCode;
       const joinInp = document.getElementById('joinCodeInput');
       if (joinInp) joinInp.value = roomCode;
-      setNetStatus(`Joining room ${roomCode}...`);
+      setNetStatus(attempt === 1 ? `Joining room ${roomCode}...` : `Retrying ${roomCode} (${attempt}/3)...`);
       renderLobbyConfigs();
 
-      const p = new window.Peer();
+      const p = new window.Peer(undefined, {
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' },
+          ],
+        },
+        debug: 1,
+      });
       peer = p;
 
       p.on('open', () => {
         const conn = p.connect(roomPeerId(roomCode), { reliable: true });
         hostConn = conn;
+        let opened = false;
+
         conn.on('open', () => {
+          opened = true;
           conn.send({ type: 'JOIN_REQ', username: currentUser });
         });
         conn.on('data', (msg) => {
@@ -2292,17 +2328,35 @@
           }
         });
         conn.on('close', () => {
-          setNetStatus('Disconnected from Host.', true);
+          if (opened) setNetStatus('Disconnected from Host.', true);
         });
-        conn.on('error', () => {
-          setNetStatus(`Could not reach Host for room ${roomCode}.`, true);
+        conn.on('error', (err) => {
+          setNetStatus(`Connection error (${err ? err.type : 'webrtc'}). Keep Host tab open.`, true);
         });
       });
 
-      p.on('error', () => {
-        setNetStatus(`Room ${roomCode} not found or Host is offline.`, true);
+      p.on('error', (err) => {
+        const errType = err && err.type ? err.type : 'unknown';
+        if (errType === 'peer-unavailable' && attempt < 3) {
+          setTimeout(() => {
+            if (!isRoomHost && roomCode === cleanCode) joinRoomByCode(cleanCode, attempt + 1);
+          }, 1200);
+          return;
+        }
+        if (errType === 'peer-unavailable') {
+          setNetStatus(`Room ${cleanCode} not found. Make sure Host's browser tab is open and on the Lobby screen.`, true);
+        } else {
+          setNetStatus(`PeerJS error (${errType}). Try switching Wi-Fi/5G or refreshing.`, true);
+        }
       });
     }
+
+    // Reconnect PeerJS signaling when returning from WhatsApp/background on mobile
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && peer && !peer.destroyed && peer.disconnected) {
+        try { peer.reconnect(); } catch (_e) {}
+      }
+    });
 
     // ---- TAB & BUTTON WIRING ----
     function switchTab(tab) {
