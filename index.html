@@ -1204,6 +1204,7 @@
       transform: scale(1.2);
     }
   </style>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
   <!-- LOGIN / FIRST-TIME ACCOUNT GATE -->
@@ -1250,10 +1251,19 @@
 
 
 
+        <div id="netStatusPill" style="font-size:12px; font-weight:800; color:#fde68a; background:rgba(10,4,4,0.6); border:1.5px solid rgba(255,224,102,0.4); border-radius:999px; padding:4px 12px;">
+          Hosting room locally — waiting for PeerJS...
+        </div>
+
         <div class="invite-controls">
-          <input type="text" id="seedInput" value="GRAND-2026" aria-label="Invite Room Code" />
+          <input type="text" id="seedInput" value="GRAND-2026" aria-label="Your Room Code" />
           <button class="btn" id="btnRandomSeed" type="button">New Code</button>
           <button class="btn primary" id="btnCopyRoom" type="button">Copy Invite Link</button>
+        </div>
+
+        <div class="invite-controls" style="margin-top:2px; padding-top:10px; border-top:1.5px dashed rgba(255,224,102,0.35);">
+          <input type="text" id="joinCodeInput" placeholder="Enter invite code" aria-label="Join with Invite Code" style="text-transform:uppercase;" />
+          <button class="btn primary" id="btnJoinRoom" type="button">Join With Code</button>
         </div>
 
         <button class="btn primary" id="btnStartMatch" style="padding:12px 26px; font-size:15px;">
@@ -1761,6 +1771,7 @@
     }
 
     function needsPrivacyCurtain() {
+      if (Object.keys(guestConns).length > 0 || !isRoomHost) return false;
       if (countHumans() <= 1) return false;
       const active = gameState.players[gameState.activeSeat];
       if (active.isBot) return false;
@@ -1776,6 +1787,13 @@
     }
 
     function dispatch(action) {
+      if (!isRoomHost) {
+        if (hostConn && hostConn.open && (action.type === 'PLACE_BID' || action.type === 'PLAY_CARD')) {
+          hostConn.send({ type: 'PLAYER_ACTION', action });
+          return true;
+        }
+        return false;
+      }
       const res = reduceGame(gameState, action);
       if (!res.ok) {
         logMsg(`REJECTED (${res.code}): ${res.message}`);
@@ -1793,12 +1811,14 @@
           logMsg(`★ Trick won by ${gameState.players[gameState.currentTrick.winnerSeat].name}!`);
         }
       }
+      broadcastGameState(false);
       render();
       scheduleAuto();
       return true;
     }
 
     function scheduleAuto() {
+      if (!isRoomHost) return;
       if (botTimer) clearTimeout(botTimer);
       const tId = gameState.turnId;
       if (gameState.phase === 'dealing') {
@@ -1888,7 +1908,7 @@
       handoffArea.innerHTML = '';
 
       const activePlayer = gameState.players[gameState.activeSeat];
-      const showHandForSeat = countHumans() === 1 ? 0 : (!activePlayer.isBot ? activePlayer.seat : -1);
+      const showHandForSeat = (!isRoomHost || Object.keys(guestConns).length > 0) ? mySeatIndex : (countHumans() === 1 ? 0 : (!activePlayer.isBot ? activePlayer.seat : -1));
       const curtainActive = needsPrivacyCurtain();
       const hint = document.getElementById('promptHint');
 
@@ -2015,6 +2035,231 @@
       ).join('');
     }
 
+
+    // ---- LIVE PEER-TO-PEER MULTIPLAYER (PeerJS / WebRTC — works on GitHub Pages) ----
+    let peer = null;
+    let isRoomHost = true;
+    let mySeatIndex = 0; // Host is seat 0; guests are assigned 1, 2, or 3
+    let hostConn = null; // Guest -> Host DataConnection
+    const guestConns = {}; // Host: seatIndex -> DataConnection
+    let pendingAutoJoinCode = null;
+
+    function setNetStatus(text, isError = false) {
+      const el = document.getElementById('netStatusPill');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? '#fca5a5' : '#fde68a';
+      el.style.borderColor = isError ? '#ef4444' : 'rgba(255,224,102,0.45)';
+    }
+
+    function roomPeerId(code) {
+      const clean = (code || 'GRAND-2026').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      return `cbgl-room-${clean.toLowerCase()}`;
+    }
+
+    function cleanupPeer() {
+      if (hostConn) { try { hostConn.close(); } catch (_e) {} hostConn = null; }
+      Object.values(guestConns).forEach(c => { try { c.close(); } catch (_e) {} });
+      Object.keys(guestConns).forEach(k => delete guestConns[k]);
+      if (peer) { try { peer.destroy(); } catch (_e) {} peer = null; }
+    }
+
+    function buildClientViewState(fullState, targetSeat) {
+      return {
+        ...fullState,
+        players: fullState.players.map((p) => ({
+          ...p,
+          // Keep opponents' hands private while syncing exact hand counts
+          hand: p.seat === targetSeat ? p.hand : [],
+        })),
+      };
+    }
+
+    function broadcastLobbyState() {
+      if (!isRoomHost) return;
+      Object.entries(guestConns).forEach(([seatStr, conn]) => {
+        if (conn && conn.open) {
+          conn.send({
+            type: 'LOBBY_SYNC',
+            roomCode,
+            slots: inviteSlots,
+            yourSeat: Number(seatStr),
+          });
+        }
+      });
+    }
+
+    function broadcastGameState(triggerHaki = false) {
+      if (!isRoomHost) return;
+      Object.entries(guestConns).forEach(([seatStr, conn]) => {
+        const seat = Number(seatStr);
+        if (conn && conn.open) {
+          conn.send({
+            type: 'GAME_SYNC',
+            state: buildClientViewState(gameState, seat),
+            triggerHaki,
+          });
+        }
+      });
+    }
+
+    function startHostRoom(code) {
+      if (!currentUser) return;
+      cleanupPeer();
+      isRoomHost = true;
+      mySeatIndex = 0;
+      viewingAsHost = true;
+      roomCode = (code || 'GRAND-2026').toUpperCase();
+      const inp = document.getElementById('seedInput');
+      if (inp) inp.value = roomCode;
+
+      inviteSlots[0] = { name: currentUser, avatar: '🧑‍✈️', status: 'human', isHost: true };
+      for (let i = 1; i <= 3; i++) {
+        inviteSlots[i] = { name: '', avatar: '👤', status: 'waiting', isHost: false };
+      }
+      renderLobbyConfigs();
+
+      if (typeof window.Peer !== 'function') {
+        setNetStatus('Offline mode (PeerJS unavailable). Bots auto-fill on Start.');
+        return;
+      }
+
+      setNetStatus(`Opening room ${roomCode}...`);
+      const p = new window.Peer(roomPeerId(roomCode));
+      peer = p;
+
+      p.on('open', () => {
+        setNetStatus(`Live Room ${roomCode} Ready — Share link or code!`);
+      });
+
+      p.on('error', (err) => {
+        if (err && err.type === 'unavailable-id') {
+          setNetStatus(`Code ${roomCode} already active — click New Code.`, true);
+        } else {
+          setNetStatus(`Room connection notice: ${err ? err.type : 'offline'}`, true);
+        }
+      });
+
+      p.on('connection', (conn) => {
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'JOIN_REQ') {
+            const openIdx = inviteSlots.findIndex((s, idx) => idx > 0 && s.status === 'waiting');
+            if (openIdx === -1) {
+              conn.send({ type: 'JOIN_REJECT', reason: 'Room is already full (4/4).' });
+              return;
+            }
+            const guestName = String(msg.username || `Friend ${openIdx + 1}`).slice(0, 20);
+            inviteSlots[openIdx] = { name: guestName, avatar: '🧑', status: 'human', isHost: false };
+            guestConns[openIdx] = conn;
+            conn.seatAssigned = openIdx;
+            renderLobbyConfigs();
+            broadcastLobbyState();
+            if (gameState && gameState.phase !== 'dealing') {
+              conn.send({ type: 'GAME_SYNC', state: buildClientViewState(gameState, openIdx), triggerHaki: false });
+            }
+          } else if (msg.type === 'PLAYER_ACTION' && typeof conn.seatAssigned === 'number') {
+            const action = msg.action;
+            if (!action || action.seat !== conn.seatAssigned) return;
+            dispatch(action);
+          }
+        });
+
+        conn.on('close', () => {
+          if (typeof conn.seatAssigned === 'number') {
+            const s = conn.seatAssigned;
+            delete guestConns[s];
+            if (gameState.phase === 'dealing' && inviteSlots[s]) {
+              inviteSlots[s] = { name: '', avatar: '👤', status: 'waiting', isHost: false };
+              renderLobbyConfigs();
+              broadcastLobbyState();
+            } else if (gameState.players[s]) {
+              // Convert disconnected guest into an AI bot so the match never stalls
+              gameState = {
+                ...gameState,
+                players: gameState.players.map((pl, idx) => idx === s ? { ...pl, isBot: true } : pl),
+              };
+              broadcastGameState(false);
+              scheduleAuto();
+            }
+          }
+        });
+      });
+    }
+
+    function joinRoomByCode(code) {
+      if (!currentUser) {
+        pendingAutoJoinCode = (code || '').trim().toUpperCase();
+        return;
+      }
+      const cleanCode = (code || '').trim().toUpperCase();
+      if (!cleanCode) {
+        setNetStatus('Enter an invite code first.', true);
+        return;
+      }
+      if (typeof window.Peer !== 'function') {
+        setNetStatus('Live join requires PeerJS (check internet connection).', true);
+        return;
+      }
+
+      cleanupPeer();
+      isRoomHost = false;
+      viewingAsHost = false;
+      roomCode = cleanCode;
+      const inp = document.getElementById('seedInput');
+      if (inp) inp.value = roomCode;
+      const joinInp = document.getElementById('joinCodeInput');
+      if (joinInp) joinInp.value = roomCode;
+      setNetStatus(`Joining room ${roomCode}...`);
+      renderLobbyConfigs();
+
+      const p = new window.Peer();
+      peer = p;
+
+      p.on('open', () => {
+        const conn = p.connect(roomPeerId(roomCode), { reliable: true });
+        hostConn = conn;
+        conn.on('open', () => {
+          conn.send({ type: 'JOIN_REQ', username: currentUser });
+        });
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'JOIN_REJECT') {
+            setNetStatus(msg.reason || 'Could not join room.', true);
+            return;
+          }
+          if (msg.type === 'LOBBY_SYNC') {
+            mySeatIndex = typeof msg.yourSeat === 'number' ? msg.yourSeat : 1;
+            roomCode = msg.roomCode || roomCode;
+            if (Array.isArray(msg.slots)) {
+              for (let i = 0; i < 4; i++) {
+                if (msg.slots[i]) inviteSlots[i] = msg.slots[i];
+              }
+            }
+            setNetStatus(`Connected to Host (Room ${roomCode}) — Waiting for Host to start.`);
+            renderLobbyConfigs();
+          } else if (msg.type === 'GAME_SYNC' && msg.state) {
+            gameState = msg.state;
+            if (!document.getElementById('viewGame').classList.contains('active')) {
+              switchTab('Game');
+            }
+            if (msg.triggerHaki) triggerHakiBurst();
+            render();
+          }
+        });
+        conn.on('close', () => {
+          setNetStatus('Disconnected from Host.', true);
+        });
+        conn.on('error', () => {
+          setNetStatus(`Could not reach Host for room ${roomCode}.`, true);
+        });
+      });
+
+      p.on('error', () => {
+        setNetStatus(`Room ${roomCode} not found or Host is offline.`, true);
+      });
+    }
+
     // ---- TAB & BUTTON WIRING ----
     function switchTab(tab) {
       ['Lobby', 'Game', 'Profile', 'Rules'].forEach(t => {
@@ -2048,6 +2293,7 @@
       const code = `CB-${suffix}`;
       roomCode = code;
       document.getElementById('seedInput').value = code;
+      startHostRoom(code);
     };
 
     function buildInviteUrl(code) {
@@ -2095,14 +2341,28 @@
         const params = new URLSearchParams(window.location.search);
         const r = params.get('room');
         if (r && r.trim()) {
-          roomCode = r.trim().toUpperCase();
+          const clean = r.trim().toUpperCase();
+          pendingAutoJoinCode = clean;
+          roomCode = clean;
           const inp = document.getElementById('seedInput');
-          if (inp) inp.value = roomCode;
+          if (inp) inp.value = clean;
+          const jInp = document.getElementById('joinCodeInput');
+          if (jInp) jInp.value = clean;
         }
       } catch (_err) {}
     })();
     document.getElementById('btnCopyRoom').onclick = copyRoomCode;
     document.getElementById('activeRoomChip').onclick = copyRoomCode;
+    document.getElementById('btnJoinRoom').onclick = () => {
+      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      joinRoomByCode(code);
+    };
+    document.getElementById('joinCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnJoinRoom').click();
+      }
+    });
 
     
     // ---- CONQUEROR'S HAKI AUDIO (WEB AUDIO API) & ANIMATION ----
@@ -2295,6 +2555,7 @@
       logs.length = 0;
       switchTab('Game');
       triggerHakiBurst();
+      broadcastGameState(true);
       const hCount = getResolvedSeatConfigs().filter(s => !s.isBot).length; logMsg(`⚡ Match started by Host (${hCount} Player${hCount === 1 ? '' : 's'} + ${4 - hCount} AI Bot${4 - hCount === 1 ? '' : 's'})`);
       render();
       scheduleAuto();
@@ -2387,7 +2648,7 @@
         if (a.failed !== b.failed) return a.failed - b.failed;
         return a.seat - b.seat;
       });
-      const didWin = sorted[0] && sorted[0].seat === 0;
+      const didWin = sorted[0] && sorted[0].seat === mySeatIndex;
       acct.played += 1;
       if (didWin) acct.wins += 1;
       else acct.losses += 1;
@@ -2395,7 +2656,7 @@
       acct.history.unshift({
         room: gameState.roomCode,
         result: didWin ? 'WIN' : 'LOSS',
-        score: fmtUnits(gameState.players[0].totalUnits),
+        score: fmtUnits(gameState.players[mySeatIndex].totalUnits),
       });
       if (acct.history.length > 5) acct.history.pop();
       accounts[currentUser] = acct;
@@ -2421,6 +2682,13 @@
       try { localStorage.setItem(SESSION_KEY, username); } catch (_err) {}
       refreshUserUI();
       switchTab('Lobby');
+      if (pendingAutoJoinCode) {
+        const c = pendingAutoJoinCode;
+        pendingAutoJoinCode = null;
+        joinRoomByCode(c);
+      } else {
+        startHostRoom(roomCode);
+      }
     }
 
     function validateUsernameInput(rawInput, errEl) {
@@ -2528,6 +2796,7 @@
     };
 
     document.getElementById('btnLogout').onclick = () => {
+      cleanupPeer();
       currentUser = null;
       try { localStorage.removeItem(SESSION_KEY); } catch (_err) {}
       refreshUserUI();
@@ -2607,6 +2876,15 @@
 
     renderLobbyConfigs();
     refreshUserUI();
+    if (currentUser) {
+      if (pendingAutoJoinCode) {
+        const c = pendingAutoJoinCode;
+        pendingAutoJoinCode = null;
+        joinRoomByCode(c);
+      } else {
+        startHostRoom(roomCode);
+      }
+    }
   </script>
   <div class="haki-overlay" id="hakiOverlay" aria-hidden="true">
     <div class="haki-ring r1"></div>
