@@ -1256,7 +1256,7 @@
         </div>
 
         <div class="invite-controls">
-          <input type="text" id="seedInput" value="GRAND-2026" aria-label="Your Room Code" />
+          <input type="text" id="seedInput" value="" aria-label="Your Room Code" />
           <button class="btn" id="btnRandomSeed" type="button">New Code</button>
           <button class="btn primary" id="btnCopyRoom" type="button">Copy Invite Link</button>
         </div>
@@ -1528,7 +1528,24 @@
     }
 
     // ---- INVITE ROOM STATE (NO MANUAL BOT TOGGLES) ----
-    let roomCode = 'GRAND-2026';
+    function generateUniqueRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let suffix = '';
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(6);
+        window.crypto.getRandomValues(bytes);
+        for (let i = 0; i < 6; i++) {
+          suffix += chars[bytes[i] % chars.length];
+        }
+      } else {
+        for (let i = 0; i < 6; i++) {
+          suffix += chars[Math.floor(Math.random() * chars.length)];
+        }
+      }
+      return `CB-${suffix}`;
+    }
+
+    let roomCode = generateUniqueRoomCode();
     const hostSeat = 0; // First player to create the invite is always the Host
     let viewingAsHost = true; // Lets you preview how a non-host friend sees the locked Start button
 
@@ -1675,7 +1692,7 @@
       }
     }
 
-    function createInitialState(code = 'GRAND-2026') {
+    function createInitialState(code = generateUniqueRoomCode()) {
       return {
         phase: 'dealing',
         round: 1,
@@ -1785,6 +1802,8 @@
     }
 
     // ---- GAME CONTROLLER ----
+    const _initSeedInp = document.getElementById('seedInput');
+    if (_initSeedInp) _initSeedInp.value = roomCode;
     let gameState = createInitialState(roomCode);
     let selectedCardId = null;
     let revealedForTurnId = null;
@@ -2078,7 +2097,7 @@
     }
 
     function roomPeerId(code) {
-      const clean = (code || 'GRAND-2026').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      const clean = (code || generateUniqueRoomCode()).toUpperCase().replace(/[^A-Z0-9-]/g, '');
       return `cbgl-room-${clean.toLowerCase()}`;
     }
 
@@ -2134,7 +2153,7 @@
       isRoomHost = true;
       mySeatIndex = 0;
       viewingAsHost = true;
-      roomCode = (code || 'GRAND-2026').toUpperCase();
+      roomCode = (code || generateUniqueRoomCode()).toUpperCase();
       const inp = document.getElementById('seedInput');
       if (inp) inp.value = roomCode;
 
@@ -2310,12 +2329,7 @@
 
 
     document.getElementById('btnRandomSeed').onclick = () => {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let suffix = '';
-      for (let i = 0; i < 6; i++) {
-        suffix += chars[Math.floor(Math.random() * chars.length)];
-      }
-      const code = `CB-${suffix}`;
+      const code = generateUniqueRoomCode();
       roomCode = code;
       document.getElementById('seedInput').value = code;
       startHostRoom(code);
@@ -2572,7 +2586,7 @@
         logMsg('Only the Host can start the match.');
         return;
       }
-      roomCode = document.getElementById('seedInput').value.trim() || 'GRAND-2026';
+      roomCode = document.getElementById('seedInput').value.trim() || generateUniqueRoomCode();
       matchRecorded = false;
       gameState = createInitialState(roomCode);
       selectedCardId = null;
@@ -2822,6 +2836,8 @@
 
     document.getElementById('btnLogout').onclick = () => {
       cleanupPeer();
+      roomCode = generateUniqueRoomCode();
+      const _sInp = document.getElementById('seedInput'); if (_sInp) _sInp.value = roomCode;
       currentUser = null;
       try { localStorage.removeItem(SESSION_KEY); } catch (_err) {}
       refreshUserUI();
