@@ -2066,11 +2066,11 @@
       #viewGame .seat-name { font-size: 9.5px !important; line-height: 1.1 !important; }
       #viewGame .seat-meta { font-size: 8.5px !important; line-height: 1.1 !important; }
       #viewGame .trick-grid {
-        grid-template-columns: repeat(3, 34px) !important;
-        grid-template-rows: repeat(3, 24px) !important;
-        gap: 1px !important;
+        grid-template-columns: repeat(3, 56px) !important;
+        grid-template-rows: repeat(3, 44px) !important;
+        gap: 2px !important;
       }
-      #viewGame .card.compact { width: 32px !important; height: 42px !important; }
+      #viewGame .card.compact { width: 48px !important; height: 66px !important; border-width: 1.5px !important; border-radius: 7px !important; }
       #viewGame #bidArea { flex: 0 0 auto !important; }
       #viewGame .bid-bar {
         padding: 2px 8px !important;
@@ -2095,25 +2095,25 @@
       }
       #viewGame .hand-wrap {
         flex: 0 0 auto !important;
-        height: 66px !important;
-        min-height: 66px !important;
-        padding: 10px 4px 2px !important;
+        height: 92px !important;
+        min-height: 92px !important;
+        padding: 12px 6px 4px !important;
         overflow: hidden !important;
         justify-content: center !important;
         width: 100% !important;
       }
       #viewGame .hand-wrap .card {
-        width: clamp(32px, 6.8vw, 48px) !important;
-        height: 52px !important;
-        margin-left: -4px !important;
+        width: clamp(36px, 6.8vw, 54px) !important;
+        height: 74px !important;
+        margin-left: -3px !important;
         border-width: 1.5px !important;
-        border-radius: 6px !important;
+        border-radius: 7px !important;
       }
       #viewGame .hand-wrap .card:first-child { margin-left: 0 !important; }
-      #viewGame .hand-wrap .card.legal { transform: translateY(-6px) !important; }
-      #viewGame .hand-wrap .card .corner { font-size: 9px !important; top: 2px !important; left: 2.5px !important; }
-      #viewGame .hand-wrap .card .corner small { font-size: 7px !important; }
-      #viewGame .hand-wrap .card .center-suit { font-size: 14px !important; margin-top: 6px !important; }
+      #viewGame .hand-wrap .card.legal { transform: translateY(-8px) !important; }
+      #viewGame .hand-wrap .card .corner { font-size: 10.5px !important; top: 2.5px !important; left: 3.5px !important; line-height: 0.92 !important; }
+      #viewGame .hand-wrap .card .corner small { font-size: 9px !important; margin-top: 0 !important; }
+      #viewGame .hand-wrap .card .center-suit { font-size: 18px !important; margin-top: 6px !important; }
     }
 
     /* ---- CLASSIC SMOOTH WHITE PLAYING CARDS (REFERENCE STYLE) ---- */
@@ -2176,20 +2176,34 @@
       margin-top: 1px;
     }
     .card.compact .corner-br { display: none !important; }
-    .card.compact .corner { font-size: 11px !important; top: 3px !important; left: 4px !important; }
-    .card.compact .corner small { font-size: 9px !important; }
+    .card.compact .corner { font-size: 13px !important; top: 3px !important; left: 4px !important; line-height: 0.92 !important; }
+    .card.compact .corner small { font-size: 11px !important; margin-top: 0 !important; }
+
+    /* Clean bold center suit on played table cards (compact) */
+    .compact-suit {
+      position: absolute;
+      left: 50%;
+      top: 59%;
+      transform: translate(-50%, -50%);
+      font-size: 26px;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .card.compact.spade-card .compact-suit { color: #0f172a; }
+    .card.compact.red .compact-suit { color: #dc2626; }
 
     /* Classic pip layout for A and 2-10 */
     .pip-grid {
       position: absolute;
-      inset: 14px 12px;
+      inset: 21px 9px 14px 9px;
       pointer-events: none;
       z-index: 1;
     }
     .pip-dot {
       position: absolute;
       transform: translate(-50%, -50%);
-      font-size: 13px;
+      font-size: 11px;
       line-height: 1;
       font-weight: 400;
     }
@@ -2197,17 +2211,17 @@
       transform: translate(-50%, -50%) rotate(180deg);
     }
     .pip-dot.ace {
-      font-size: 28px;
+      font-size: 26px;
     }
-    .card.compact .pip-grid { inset: 12px 8px; }
-    .card.compact .pip-dot { font-size: 10px; }
-    .card.compact .pip-dot.ace { font-size: 22px; }
+    .card.compact .pip-grid { inset: 18px 6px 6px 6px; }
+    .card.compact .pip-dot { font-size: 8px; }
+    .card.compact .pip-dot.ace { font-size: 24px; }
 
     /* Classic smooth court-card inner box (J, Q, K) */
     .court-frame {
       position: absolute;
-      inset: 11px 11px;
-      border: 1.5px solid #cbd5e1;
+      inset: 20px 6px 12px 6px;
+      border: 1px solid #cbd5e1;
       border-radius: 3px;
       overflow: hidden;
       background: #f8fafc;
@@ -2217,10 +2231,10 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      object-position: top center;
       display: block;
     }
-    .card.compact .court-frame { inset: 9px 7px; }
+    .card.compact .court-frame { inset: 20px 4px 4px 4px; }
     .card .center-suit { display: none !important; }
 
     .card.legal {
@@ -2244,15 +2258,20 @@
     @media (max-height: 580px) {
       .card .corner-br { display: none !important; }
       .card .corner {
-        top: 2px !important;
-        left: 3px !important;
-        font-size: 9.5px !important;
+        top: 2.5px !important;
+        left: 3.5px !important;
+        font-size: 10.5px !important;
+        line-height: 0.92 !important;
       }
-      .card .corner small { font-size: 7.5px !important; }
-      .pip-grid { inset: 10px 6px; }
-      .pip-dot { font-size: 8.5px; }
-      .pip-dot.ace { font-size: 18px; }
-      .court-frame { inset: 8px 5px; }
+      .card .corner small { font-size: 9px !important; margin-top: 0 !important; }
+      .card.compact .corner { font-size: 12px !important; top: 2.5px !important; left: 4px !important; }
+      .card.compact .corner small { font-size: 10px !important; }
+      .compact-suit { font-size: 24px; top: 58%; }
+      .pip-grid { inset: 21px 6px 6px 6px; }
+      .pip-dot { font-size: 7.5px; }
+      .pip-dot.ace { font-size: 22px; }
+      .court-frame { inset: 21px 4px 4px 4px; }
+      .card.compact .court-frame { inset: 20px 4px 4px 4px; }
     }
 
     /* ---- CENTERED BID POPUP WITH 15-SECOND COUNTDOWN ---- */
@@ -2601,9 +2620,37 @@
       return out;
     }
 
-    function shuffleDeck(deck, rngState) {
+    function cryptoRandInt(maxExclusive) {
+      if (maxExclusive <= 1) return 0;
+      if (typeof window !== 'undefined' && window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        const buf = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+        let val;
+        do {
+          window.crypto.getRandomValues(buf);
+          val = buf[0];
+        } while (val >= limit);
+        return val % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
+    function shuffleDeck(deck, rngState, forceTrueRandom = true) {
       const copy = deck.slice();
       let st = rngState >>> 0;
+      if (forceTrueRandom) {
+        // 3-pass cryptographic Fisher-Yates + random deck cut so every deal is truly random
+        for (let pass = 0; pass < 3; pass++) {
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = cryptoRandInt(i + 1);
+            const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+          }
+        }
+        const cut = 10 + cryptoRandInt(Math.max(1, copy.length - 20));
+        const rotated = copy.slice(cut).concat(copy.slice(0, cut));
+        st = (st ^ cryptoRandInt(0xFFFFFFFF)) >>> 0;
+        return { deck: rotated, nextRngState: st };
+      }
       for (let i = copy.length - 1; i > 0; i--) {
         const step = nextSeeded(st);
         st = step.nextState;
@@ -2675,7 +2722,9 @@
     }
 
     function calcScoreUnits(bid, won) {
-      return won >= bid ? bid * 10 + (won - bid) : -bid * 10;
+      const over = won - bid;
+      if (won < bid || over > 2) return -bid * 10;
+      return bid * 10 + over;
     }
 
     function fmtUnits(u) {
@@ -2685,21 +2734,69 @@
     }
 
     function chooseBotBid(hand, maxBid = 8) {
+      const bySuit = { clubs:[], diamonds:[], hearts:[], spades:[] };
+      for (const c of hand) bySuit[c.suit].push(c.rank);
+      for (const s of Object.keys(bySuit)) bySuit[s].sort((a, b) => b - a);
+
+      const sp = bySuit.spades;
       let est = 0;
-      const counts = { clubs:0, diamonds:0, hearts:0, spades:0 };
-      for (const c of hand) {
-        counts[c.suit]++;
-        if (c.suit === 'spades') {
-          est += c.rank === 14 ? 1 : c.rank === 13 ? 0.85 : c.rank === 12 ? 0.65 : c.rank === 11 ? 0.45 : 0.25;
-        } else {
-          est += c.rank === 14 ? 0.9 : c.rank === 13 ? 0.5 : c.rank === 12 ? 0.2 : 0;
+
+      // Accurate Trump (Spades) evaluation
+      if (sp.includes(14)) est += 1.0;
+      if (sp.includes(13)) est += sp.length >= 2 ? 0.92 : 0.65;
+      if (sp.includes(12)) est += sp.length >= 3 ? 0.78 : (sp.length >= 2 ? 0.55 : 0.25);
+      if (sp.includes(11)) est += sp.length >= 4 ? 0.55 : (sp.length >= 3 ? 0.35 : 0.12);
+      if (sp.length >= 4) est += (sp.length - 3) * 0.55;
+      else if (sp.length === 3) est += 0.25;
+
+      // Side-suit protected honors & ruffing potential
+      for (const s of ['clubs','diamonds','hearts']) {
+        const rs = bySuit[s];
+        const len = rs.length;
+        if (rs.includes(14)) {
+          est += len <= 3 ? 0.95 : (len <= 4 ? 0.85 : 0.68);
+        }
+        if (rs.includes(13)) {
+          if (rs.includes(14) && len >= 2) est += 0.82;
+          else if (len >= 2 && len <= 4) est += 0.58;
+          else if (len === 1) est += 0.2;
+          else est += 0.3;
+        }
+        if (rs.includes(12)) {
+          if (rs.includes(14) && rs.includes(13) && len >= 3) est += 0.7;
+          else if (len >= 3 && len <= 4) est += 0.28;
+        }
+        // Cutting / ruffing tricks from voids & singletons
+        if (len === 0 && sp.length >= 2) est += Math.min(1.4, sp.length * 0.45);
+        else if (len === 1 && sp.length >= 3) est += 0.55;
+        else if (len === 2 && sp.length >= 4) est += 0.25;
+      }
+
+      // Slight conservative safety margin so high-level bots hit their exact bid reliably
+      return Math.min(maxBid, Math.max(1, Math.round(est - 0.18)));
+    }
+
+    function buildPlayedCardSet(state) {
+      const seen = new Set();
+      for (const tr of (state.completedTricks || [])) {
+        for (const p of (tr.plays || [])) {
+          if (p && p.card) seen.add(`${p.card.suit}-${p.card.rank}`);
         }
       }
-      for (const s of ['clubs','diamonds','hearts']) {
-        if (counts[s] === 0 && counts.spades >= 2) est += 0.6;
-        else if (counts[s] === 1 && counts.spades >= 3) est += 0.3;
+      for (const p of (state.currentTrick?.plays || [])) {
+        if (p && p.card) seen.add(`${p.card.suit}-${p.card.rank}`);
       }
-      return Math.min(maxBid, Math.max(1, Math.round(est)));
+      return seen;
+    }
+
+    function isMasterCard(card, hand, seen) {
+      for (let r = 14; r > card.rank; r--) {
+        const key = `${card.suit}-${r}`;
+        if (!seen.has(key) && !hand.some(c => c.suit === card.suit && c.rank === r)) {
+          return false;
+        }
+      }
+      return true;
     }
 
     function chooseBotCard(state, seat) {
@@ -2707,20 +2804,115 @@
       const plays = state.currentTrick.plays;
       const legal = getLegalCards(hand, plays);
       if (legal.length === 1) return legal[0];
-      if (plays.length === 0) {
-        const nonTrump = legal.filter(c => c.suit !== 'spades');
-        const aces = nonTrump.filter(c => c.rank === 14);
-        if (aces.length > 0) return aces[0];
-        return (nonTrump.length > 0 ? nonTrump : legal).reduce((a,b) => a.rank < b.rank ? a : b);
-      }
+
       const p = state.players[seat];
       const needs = p.tricksWon < p.bid;
-      const winners = legal.filter(card => resolveTrickWinner([...plays, { seat, card }]) === seat);
-      if (winners.length > 0 && (needs || plays.length === 3)) {
-        return winners.reduce((a,b) => a.rank < b.rank ? a : b);
+      const remaining = hand.length;
+      const seen = buildPlayedCardSet(state);
+
+      // Count own cards per suit for shape-aware leading & discarding
+      const suitCount = { clubs:0, diamonds:0, hearts:0, spades:0 };
+      for (const c of hand) suitCount[c.suit]++;
+
+      // ---- LEADING ----
+      if (plays.length === 0) {
+        const nonTrump = legal.filter(c => c.suit !== 'spades');
+        const spades = legal.filter(c => c.suit === 'spades');
+        const atOverbidCap = p.bid !== null && (p.tricksWon - p.bid) >= 2;
+
+        // 0. At +0.2 overbid cap: dump lowest non-trump card to avoid busting on +0.3!
+        if (atOverbidCap) {
+          const pool = nonTrump.length > 0 ? nonTrump : legal;
+          return pool.reduce((a, b) => a.rank < b.rank ? a : b);
+        }
+
+        // 1. Cash guaranteed side-suit master cards (A, promoted K/Q) when safe
+        const masterNonTrump = nonTrump
+          .filter(c => isMasterCard(c, hand, seen))
+          .sort((a, b) => (suitCount[a.suit] - suitCount[b.suit]) || (b.rank - a.rank));
+        if (masterNonTrump.length > 0 && needs) {
+          return masterNonTrump[0];
+        }
+
+        // 2. If holding strong/long trumps with master spade, draw opponents' trumps
+        const masterSpade = spades.find(c => isMasterCard(c, hand, seen));
+        if (masterSpade && spades.length >= 4 && (needs || remaining <= 6)) {
+          return masterSpade;
+        }
+
+        // 3. Lead low card from shortest non-trump suit to create a ruffing void
+        if (nonTrump.length > 0) {
+          const safeLow = nonTrump.slice().sort((a, b) => {
+            const aProtected = (a.rank === 13 && suitCount[a.suit] >= 2) || (a.rank === 12 && suitCount[a.suit] >= 3);
+            const bProtected = (b.rank === 13 && suitCount[b.suit] >= 2) || (b.rank === 12 && suitCount[b.suit] >= 3);
+            if (aProtected !== bProtected) return aProtected ? 1 : -1;
+            return (suitCount[a.suit] - suitCount[b.suit]) || (a.rank - b.rank);
+          });
+          return safeLow[0];
+        }
+
+        // 4. Only spades left: cash master if needed, else lowest
+        if (masterSpade && needs) return masterSpade;
+        return legal.reduce((a, b) => a.rank < b.rank ? a : b);
       }
+
+      // ---- FOLLOWING / CUTTING / DISCARDING ----
+      const leadSuit = plays[0].card.suit;
+      const winners = legal.filter(card => resolveTrickWinner([...plays, { seat, card }]) === seat);
+      const isLast = plays.length === 3;
+      const trumpedOnTable = plays.some(x => x.card.suit === 'spades') && leadSuit !== 'spades';
+
+      if (winners.length > 0) {
+        const nonTrumpWins = winners.filter(c => c.suit !== 'spades').sort((a, b) => a.rank - b.rank);
+        const trumpWins = winners.filter(c => c.suit === 'spades').sort((a, b) => a.rank - b.rank);
+
+        // Last seat: always win cheaply when needing tricks (or if forced)
+        if (isLast) {
+          if (needs) return nonTrumpWins[0] || trumpWins[0];
+          // Already met bid — prefer winning minimally only if no losing legal card
+          const losers = legal.filter(c => !winners.includes(c));
+          if (losers.length > 0) {
+            const safeLose = losers.filter(c => c.suit !== 'spades');
+            return (safeLose.length > 0 ? safeLose : losers).reduce((a, b) => a.rank < b.rank ? a : b);
+          }
+          return nonTrumpWins[0] || trumpWins[0];
+        }
+
+        // 2nd / 3rd seat: win efficiently without burning top honors prematurely
+        if (needs) {
+          if (nonTrumpWins.length > 0) {
+            // If we hold the master card of the lead suit, play it cleanly in 3rd seat
+            const masterWin = nonTrumpWins.find(c => isMasterCard(c, hand, seen));
+            if (masterWin && plays.length === 2) return masterWin;
+            return nonTrumpWins[0]; // cheapest winner
+          }
+          // Cutting with a spade: use the lowest spade that beats table
+          if (trumpWins.length > 0) return trumpWins[0];
+        } else {
+          // Bid already made: try to duck under if possible
+          const losers = legal.filter(c => !winners.includes(c));
+          if (losers.length > 0) {
+            const safeLose = losers.filter(c => c.suit !== 'spades');
+            return (safeLose.length > 0 ? safeLose : losers).reduce((a, b) => a.rank < b.rank ? a : b);
+          }
+          return nonTrumpWins[0] || trumpWins[0];
+        }
+      }
+
+      // Cannot win: smart discard (dump lowest junk card from weakest suit, protect K/Q honors)
       const nonTrump = legal.filter(c => c.suit !== 'spades');
-      return (nonTrump.length > 0 ? nonTrump : legal).reduce((a,b) => a.rank < b.rank ? a : b);
+      const pool = nonTrump.length > 0 ? nonTrump : legal;
+      const discardCandidates = pool.slice().sort((a, b) => {
+        const aHon = a.rank >= 12 ? 1 : 0;
+        const bHon = b.rank >= 12 ? 1 : 0;
+        if (aHon !== bHon) return aHon - bHon;
+        // Prefer shedding from a singleton/short suit when void in lead suit
+        if (suitCount[leadSuit] === 0 && !trumpedOnTable) {
+          if (suitCount[a.suit] !== suitCount[b.suit]) return suitCount[a.suit] - suitCount[b.suit];
+        }
+        return a.rank - b.rank;
+      });
+      return discardCandidates[0];
     }
 
     // ---- INVITE ROOM STATE (NO MANUAL BOT TOGGLES) ----
@@ -3087,7 +3279,7 @@
         };
       }
       if (action.type === 'PLACE_BID') {
-        const players = state.players.map((p, i) => i === action.seat ? { ...p, bid:action.bid, hasBid:true } : p);
+        const players = state.players.map((p, i) => i === action.seat ? { ...p, bid:action.bid, hasBid:true, autoPlayMode: action.isAuto ? true : false } : p);
         const allBid = players.every(p => p.bid !== null);
         if (allBid) {
           const totalBid = players.reduce((sum, p) => sum + (p.bid || 0), 0);
@@ -3127,7 +3319,7 @@
         const p = state.players[action.seat];
         const card = p.hand.find(c => c.id === action.cardId);
         const nextPlays = [...state.currentTrick.plays, { seat:action.seat, card }];
-        let players = state.players.map((pl, i) => i === action.seat ? { ...pl, hand:pl.hand.filter(c => c.id !== card.id) } : pl);
+        let players = state.players.map((pl, i) => i === action.seat ? { ...pl, hand:pl.hand.filter(c => c.id !== card.id), autoPlayMode: action.isAuto ? true : false } : pl);
         if (nextPlays.length < 4) {
           return { ok:true, state: { ...state, activeSeat:(action.seat + 1) % 4, turnId:state.turnId + 1, players, currentTrick:{ ...state.currentTrick, plays:nextPlays } } };
         }
@@ -3141,10 +3333,11 @@
           return { ok:true, state: { ...state, phase:'playing', activeSeat:state.currentTrick.winnerSeat, turnId:state.turnId + 1, currentTrick:{ number:completed.length + 1, leadSeat:state.currentTrick.winnerSeat, plays:[], winnerSeat:null }, completedTricks:completed } };
         }
         const roundUnits = state.players.map(pl => calcScoreUnits(pl.bid, pl.tricksWon));
-        const roundMissed = state.players.map(pl => pl.tricksWon < pl.bid);
+        const roundMissed = state.players.map(pl => pl.tricksWon < pl.bid || (pl.tricksWon - pl.bid) > 2);
         const players = state.players.map((pl, idx) => {
           const u = roundUnits[idx];
-          return { ...pl, totalUnits:pl.totalUnits + u, totalWon:pl.totalWon + pl.tricksWon, failed:pl.failed + (pl.tricksWon < pl.bid ? 1 : 0) };
+          const busted = pl.tricksWon < pl.bid || (pl.tricksWon - pl.bid) > 2;
+          return { ...pl, totalUnits:pl.totalUnits + u, totalWon:pl.totalWon + pl.tricksWon, failed:pl.failed + (busted ? 1 : 0) };
         });
         const roundHistory = [...(state.roundHistory || []), { round: state.round, units: roundUnits, missed: roundMissed }];
         const over = state.round >= state.totalRounds;
@@ -3259,21 +3452,24 @@
           }
         }, 420);
       } else if (!gameState.players[gameState.activeSeat].isBot && (gameState.phase === 'playing' || gameState.phase === 'bidding')) {
-        // 30-second inactivity auto-play like a bot (keeps live games from ever stalling)
+        // First timeout: 30s -> activates autoPlayMode. Subsequent turns while in autoPlayMode: 15s until player moves manually.
         const inactiveSeat = gameState.activeSeat;
+        const isAlreadyAuto = !!gameState.players[inactiveSeat].autoPlayMode;
+        const timeoutMs = isAlreadyAuto ? 15000 : 30000;
+        const timeoutSec = isAlreadyAuto ? 15 : 30;
         inactivityTimerId = setTimeout(() => {
           if (!gameState || gameState.turnId !== tId || gameState.activeSeat !== inactiveSeat) return;
           if (gameState.phase === 'playing') {
             const c = chooseBotCard(gameState, inactiveSeat);
             if (c) {
-              logMsg(`${gameState.players[inactiveSeat].name} inactive (30s) — auto-played like a bot.`);
-              dispatch({ type:'PLAY_CARD', expectedTurnId:tId, seat:inactiveSeat, cardId:c.id });
+              logMsg(`${gameState.players[inactiveSeat].name} inactive (${timeoutSec}s) — auto-played like a bot.`);
+              dispatch({ type:'PLAY_CARD', expectedTurnId:tId, seat:inactiveSeat, cardId:c.id, isAuto:true });
             }
           } else if (gameState.phase === 'bidding') {
-            logMsg(`${gameState.players[inactiveSeat].name} inactive (30s) — auto-bid 1.`);
-            dispatch({ type:'PLACE_BID', expectedTurnId:tId, seat:inactiveSeat, bid:1 });
+            logMsg(`${gameState.players[inactiveSeat].name} inactive (${timeoutSec}s) — auto-bid 1.`);
+            dispatch({ type:'PLACE_BID', expectedTurnId:tId, seat:inactiveSeat, bid:1, isAuto:true });
           }
-        }, 30000);
+        }, timeoutMs);
       }
     }
 
@@ -3300,6 +3496,8 @@
       const cornerHtml = `<div class="corner">${RANK_LABEL[c.rank]}<small>${SYM[c.suit]}</small></div><div class="corner-br">${RANK_LABEL[c.rank]}<small>${SYM[c.suit]}</small></div>`;
       if (courtSrc) {
         div.innerHTML = `${cornerHtml}<div class="court-frame"><img src="${courtSrc}" alt="${RANK_LABEL[c.rank]}${SYM[c.suit]}" decoding="async" /></div>`;
+      } else if (opts.compact) {
+        div.innerHTML = `${cornerHtml}<span class="compact-suit">${SYM[c.suit]}</span>`;
       } else {
         const pips = (PIP_LAYOUT[c.rank] || [[50,50,false]]).map(([x, y, inv]) =>
           `<span class="pip-dot${c.rank === 14 ? ' ace' : ''}${inv ? ' inv' : ''}" style="left:${x}%;top:${y}%;">${SYM[c.suit]}</span>`
@@ -3331,7 +3529,7 @@
           metaHtml = `${bidDisplay}/0`;
         } else {
           const b = p.bid ?? '-';
-          const met = p.bid !== null && p.tricksWon >= p.bid;
+          const met = p.bid !== null && p.tricksWon >= p.bid && (p.tricksWon - p.bid) <= 2;
           metaHtml = `<span class="${met ? 'bid-met' : ''}">${b}/${p.tricksWon}</span>`;
         }
         el.innerHTML = `
@@ -3607,10 +3805,12 @@
         hint.textContent = `${activePlayer.name}, declare your bid (1–8) before the voyage begins!`;
       } else if (gameState.phase === 'playing' && canActForActive) {
         const playTurnId = gameState.turnId;
+        const isAutoMode = !!activePlayer.autoPlayMode;
+        const autoLabel = isAutoMode ? 'auto-play active · ' : '';
         if (inactivityTurnId !== playTurnId) {
           stopInactivityUiTimer();
           inactivityTurnId = playTurnId;
-          inactivitySecondsLeft = 30;
+          inactivitySecondsLeft = isAutoMode ? 15 : 30;
           inactivityIntervalId = setInterval(() => {
             if (!gameState || gameState.phase !== 'playing' || gameState.turnId !== playTurnId) {
               stopInactivityUiTimer();
@@ -3618,10 +3818,10 @@
             }
             inactivitySecondsLeft = Math.max(0, inactivitySecondsLeft - 1);
             const h = document.getElementById('promptHint');
-            if (h) h.textContent = `${activePlayer.name}'s turn — tap a lifted card to play (${inactivitySecondsLeft}s auto-play)`;
+            if (h) h.textContent = `${activePlayer.name}'s turn — tap a lifted card to play (${autoLabel}${inactivitySecondsLeft}s)`;
           }, 1000);
         }
-        hint.textContent = `${activePlayer.name}'s turn — tap a lifted card to play (${inactivitySecondsLeft}s auto-play)`;
+        hint.textContent = `${activePlayer.name}'s turn — tap a lifted card to play (${autoLabel}${inactivitySecondsLeft}s)`;
       } else if (gameState.phase === 'trickEnd') {
         hint.textContent = `★ Trick won by ${gameState.players[gameState.currentTrick.winnerSeat].name}!`;
       } else {
@@ -3684,9 +3884,10 @@
       check('Trick winner: highest Spade beats lower Spade', () => {
         eq(resolveTrickWinner([{seat:0,card:c('diamonds',8)},{seat:1,card:c('diamonds',13)},{seat:2,card:c('spades',7)},{seat:3,card:c('spades',11)}]), 3);
       });
-      check('Scoring: exact bid, overtricks (42=4.2), and penalty', () => {
+      check('Scoring: exact bid, max +0.2 overtricks, bust on +0.3, and penalty', () => {
         eq(fmtUnits(calcScoreUnits(4,4)), '4.0');
         eq(fmtUnits(calcScoreUnits(4,6)), '4.2');
+        eq(fmtUnits(calcScoreUnits(3,6)), '-3.0');
         eq(fmtUnits(calcScoreUnits(4,3)), '-4.0');
       });
       check('Validator rejects stale turnId and out-of-range bid', () => {
@@ -4003,9 +4204,20 @@
             ) {
               return;
             }
+            const prevPhase = gameState?.phase;
+            const prevPlaysLen = gameState?.currentTrick?.plays?.length || 0;
+            const nextPlaysLen = msg.state?.currentTrick?.plays?.length || 0;
+            const playedCard = (
+              (msg.state.phase === 'playing' && nextPlaysLen > prevPlaysLen) ||
+              (msg.state.phase === 'trickEnd' && prevPhase !== 'trickEnd')
+            );
             matchActive = true;
             updateMatchNavUI();
             gameState = msg.state;
+            if (playedCard) {
+              playCardSlideSound();
+              if (msg.state.phase === 'trickEnd') setTimeout(playTrickWinSound, 180);
+            }
             if (!document.getElementById('viewGame').classList.contains('active')) {
               switchTab('Game');
             }
@@ -4286,16 +4498,36 @@
       const AudioCtor = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtor) return null;
       if (!audioCtx) audioCtx = new AudioCtor();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
       return audioCtx;
     }
+
+    // Unlock Web Audio reliably on mobile Chrome / Safari upon first user gesture
+    function unlockAudioOnGesture() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      try {
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (_e) {}
+    }
+    ['pointerdown', 'touchstart', 'click'].forEach(ev => {
+      window.addEventListener(ev, unlockAudioOnGesture, { passive: true, once: false });
+    });
 
     function playCardSlideSound() {
       if (!sfxEnabled) return;
       try {
         const ctx = ensureAudioCtx();
         if (!ctx) return;
-        const now = ctx.currentTime;
+        const fire = () => {
+          const now = ctx.currentTime;
 
         // Crisp paper-slide swoosh (filtered noise burst)
         const duration = 0.14;
@@ -4316,27 +4548,33 @@
         filter.Q.setValueAtTime(1.4, now);
 
         const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.32, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
 
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        src.start(now);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
 
-        // Subtle wooden table snap at the end of the slide
-        const snap = ctx.createOscillator();
-        const snapGain = ctx.createGain();
-        snap.type = 'triangle';
-        snap.frequency.setValueAtTime(180, now + 0.05);
-        snap.frequency.exponentialRampToValueAtTime(65, now + 0.12);
-        snapGain.gain.setValueAtTime(0.001, now + 0.04);
-        snapGain.gain.linearRampToValueAtTime(0.18, now + 0.055);
-        snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-        snap.connect(snapGain);
-        snapGain.connect(ctx.destination);
-        snap.start(now + 0.04);
-        snap.stop(now + 0.14);
+          // Crisp wooden table snap at the end of the slide
+          const snap = ctx.createOscillator();
+          const snapGain = ctx.createGain();
+          snap.type = 'triangle';
+          snap.frequency.setValueAtTime(195, now + 0.05);
+          snap.frequency.exponentialRampToValueAtTime(68, now + 0.13);
+          snapGain.gain.setValueAtTime(0.001, now + 0.04);
+          snapGain.gain.linearRampToValueAtTime(0.28, now + 0.055);
+          snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          snap.connect(snapGain);
+          snapGain.connect(ctx.destination);
+          snap.start(now + 0.04);
+          snap.stop(now + 0.145);
+        };
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(fire).catch(() => {});
+        } else {
+          fire();
+        }
       } catch (_err) {
         // Ignore audio errors on restricted environments
       }
@@ -4744,11 +4982,11 @@
       },
       {
         title: 'Standard Scoring',
-        body: 'Bid met: +1.0 per bid (bid 3, win 3 = +3.0). Overtricks: +0.1 each (bid 3, win 5 = +3.2). Missed bid: −1.0 per bid (bid 3, win 2 = −3.0).',
+        body: 'Bid met: +1.0 per bid (bid 3, win 3 = +3.0). Overtricks: +0.1 each up to max +0.2 (bid 3, win 5 = +3.2). Overbid bust (3+ extra): −1.0 per original bid (bid 3, win 6 = −3.0). Missed bid: −1.0 per bid (bid 3, win 2 = −3.0).',
       },
       {
         title: 'Variants & House Notes',
-        body: 'This table enforces strict Must-Beat and +0.1 overtricks. Standard bid range is 1–8; some regional games vary direction or bonuses.',
+        body: 'This table enforces strict Must-Beat, +0.1 overtricks capped at +0.2 max (3+ extra tricks busts to minus the original bid), and standard 1–8 bidding.',
       },
     ];
     let currentRuleIdx = 0;
