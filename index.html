@@ -2604,6 +2604,200 @@
       }
     }
   
+
+    /* ---- WINNER PODIUM STAGE (2 - 1 - 3) ---- */
+    .podium-banner {
+      background: linear-gradient(180deg, #6dc7f6 0%, #8ed5f9 100%) !important;
+      border: 3px solid var(--ink) !important;
+      padding: 10px 14px 10px !important;
+      width: min(95vw, 490px) !important;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+    }
+    .podium-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+      margin: 4px auto 6px;
+      width: 100%;
+      max-width: 380px;
+      position: relative;
+      padding-top: 6px;
+    }
+    .podium-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 1;
+      min-width: 0;
+    }
+    .podium-actor {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: -2px;
+      z-index: 2;
+    }
+    .podium-avatar-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .podium-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #0f172a;
+      background: #ffffff;
+      overflow: hidden;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+    }
+    .podium-col.first .podium-avatar {
+      width: 58px;
+      height: 58px;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px #0f172a, 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .podium-avatar svg { width: 100%; height: 100%; display: block; }
+    .podium-prop {
+      position: absolute;
+      line-height: 1;
+      filter: drop-shadow(0 2px 1px rgba(0,0,0,0.25));
+    }
+    .podium-col.first .podium-prop { top: -18px; left: -12px; width: 32px; height: 32px; }
+    .podium-col.second .podium-prop { bottom: -4px; left: -16px; width: 28px; height: 28px; }
+    .podium-col.third .podium-prop { bottom: -3px; right: -16px; width: 28px; height: 28px; }
+    .podium-bang {
+      position: absolute;
+      top: -12px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.28);
+      pointer-events: none;
+    }
+    .podium-bang.l { left: -24px; transform: rotate(-16deg); }
+    .podium-bang.r { right: -22px; transform: rotate(14deg); }
+    .podium-name-pill {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #0f172a;
+      background: rgba(255,255,255,0.9);
+      border: 1.5px solid #0f172a;
+      border-radius: 999px;
+      padding: 1px 7px;
+      max-width: 96px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 2px;
+    }
+    .podium-score-tag {
+      font-size: 11px;
+      font-weight: 900;
+      color: #1e293b;
+      margin-bottom: 3px;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    }
+    .podium-block {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      border: 2px solid #0f172a;
+      border-bottom: none;
+      box-shadow: inset 0 6px 0 rgba(255,255,255,0.45);
+      position: relative;
+    }
+    .podium-col.first .podium-block {
+      height: 76px;
+      background: #ffffff;
+      color: #f97316;
+      font-size: 38px;
+      border-radius: 6px 6px 0 0;
+      z-index: 3;
+      box-shadow: inset 0 7px 0 #e2e8f0, 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .podium-col.second .podium-block {
+      height: 52px;
+      background: #ecc99b;
+      color: #dc2626;
+      font-size: 28px;
+      border-radius: 5px 0 0 0;
+      border-right: none;
+    }
+    .podium-col.third .podium-block {
+      height: 52px;
+      background: #ecc99b;
+      color: #dc2626;
+      font-size: 28px;
+      border-radius: 0 5px 0 0;
+      border-left: none;
+    }
+    .podium-4th-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #0f172a;
+      border-radius: 10px;
+      padding: 4px 12px;
+      margin: 0 auto 6px;
+      max-width: 280px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .podium-4th-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #0f172a;
+      background: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .podium-4th-avatar svg { width: 100%; height: 100%; display: block; }
+    .podium-toggle-btn {
+      font-size: 10.5px !important;
+      padding: 3px 10px !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #0f172a !important;
+      border-radius: 999px !important;
+      font-weight: 800 !important;
+      cursor: pointer;
+    }
+    .podium-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .podium-head-row h3 {
+      margin: 0 !important;
+      font-size: 14px !important;
+      color: #0f172a !important;
+    }
+    @media (max-height: 580px) {
+      .podium-banner { padding: 6px 10px 7px !important; width: min(96vw, 500px) !important; }
+      .podium-stage { margin: 2px auto 4px !important; padding-top: 10px !important; }
+      .podium-avatar { width: 38px !important; height: 38px !important; }
+      .podium-col.first .podium-avatar { width: 46px !important; height: 46px !important; }
+      .podium-col.first .podium-block { height: 54px !important; font-size: 28px !important; }
+      .podium-col.second .podium-block,
+      .podium-col.third .podium-block { height: 38px !important; font-size: 21px !important; }
+      .podium-name-pill { font-size: 9.5px !important; padding: 0 5px !important; }
+      .podium-score-tag { font-size: 10px !important; margin-bottom: 2px !important; }
+      .podium-4th-row { padding: 2px 10px !important; font-size: 11px !important; margin-bottom: 4px !important; }
+      .podium-4th-avatar { width: 20px !important; height: 20px !important; }
+    }
+
     /* ---- POST-MATCH REMATCH READY BAR ---- */
     .rematch-bar {
       display: flex;
@@ -3137,8 +3331,9 @@
 
     function calcScoreUnits(bid, won) {
       const over = won - bid;
-      if (won < bid || over > 2) return -bid * 10;
-      return bid * 10 + over;
+      const baseUnits = (bid === 8) ? 160 : bid * 10;
+      if (won < bid || over > 2) return -baseUnits;
+      return baseUnits + over;
     }
 
     function fmtUnits(u) {
@@ -3666,6 +3861,28 @@
         const firstSeat = Math.floor(firstStep.value * 4);
         const hands = [[],[],[],[]];
         sh.deck.forEach((c, idx) => hands[idx % 4].push(c));
+        const noSpadeIdx = hands.findIndex(h => !h.some(c => c.suit === 'spades'));
+        const noHighIdx = hands.findIndex(h => !h.some(c => c.rank >= 11));
+        if (noSpadeIdx !== -1 || noHighIdx !== -1) {
+          const whoIdx = noSpadeIdx !== -1 ? noSpadeIdx : noHighIdx;
+          const whoName = (state.players[whoIdx] && state.players[whoIdx].name) ? state.players[whoIdx].name : `Player ${whoIdx + 1}`;
+          const reason = noSpadeIdx !== -1
+            ? `${whoName} has no Spade (♠) — reshuffling Round ${state.round}!`
+            : `${whoName} has no Face card or Ace — reshuffling Round ${state.round}!`;
+          return {
+            ok:true,
+            state: {
+              ...state,
+              phase:'reshuffling',
+              redealReason: reason,
+              turnId:state.turnId + 1,
+              rngState:firstStep.nextState,
+              players: state.players.map(p => ({ ...p, hand:[], bid:null, hasBid:false, bidLocked:false, tricksWon:0 })),
+              currentTrick:null,
+              completedTricks:[],
+            }
+          };
+        }
         const players = state.players.map((p, i) => ({ ...p, hand: sortHand(hands[i]), bid:null, hasBid:false, tricksWon:0 }));
         return {
           ok:true,
@@ -3826,7 +4043,7 @@
       const estRowCols = ranked.map(p => {
         const canSeeBid = !isBidding || p.seat === mySeatIndex;
         const estUnits = (canSeeBid && typeof p.bid === 'number')
-          ? p.totalUnits + p.bid * 10
+          ? p.totalUnits + (p.bid === 8 ? 160 : p.bid * 10)
           : p.totalUnits;
         return `<td>${fmtUnits(estUnits)}</td>`;
       }).join('');
@@ -3862,6 +4079,17 @@
       modal.classList.remove('hidden');
     }
     let bidSecondsLeft = 20;
+    let roundTimerIntervalId = null;
+    let roundTimerTurnId = -1;
+    let roundSecondsLeft = 5;
+    let finalShowTable = false;
+    function stopRoundTimer() {
+      if (roundTimerIntervalId !== null) {
+        clearInterval(roundTimerIntervalId);
+        roundTimerIntervalId = null;
+      }
+      roundTimerTurnId = -1;
+    }
     let selectedBidValue = null;
     function stopBidTimer() { if (bidTimerIntervalId !== null) { clearInterval(bidTimerIntervalId); bidTimerIntervalId = null; } bidTimerTurnId = -1; }
     let inactivityTimerId = null;
@@ -4058,7 +4286,7 @@
           if (isRoundScored) return `<td>${fmtUnits(p.totalUnits)}</td>`;
           const canSeeBid = !isBidding || p.seat === mySeatIndex;
           const estUnits = (canSeeBid && typeof p.bid === 'number')
-            ? p.totalUnits + p.bid * 10
+            ? p.totalUnits + (p.bid === 8 ? 160 : p.bid * 10)
             : p.totalUnits;
           return `<td>${fmtUnits(estUnits)}</td>`;
         }).join('');
@@ -4169,6 +4397,8 @@
       const overlay = document.getElementById('overlayArea');
       overlay.innerHTML = '';
       overlay.classList.remove('sb-fullscreen');
+      if (gameState.phase !== 'roundEnd' && roundTimerIntervalId !== null) stopRoundTimer();
+      if (gameState.phase !== 'matchEnd' && finalShowTable) finalShowTable = false;
       if (gameState.phase === 'matchEnd') {
         recordMatchOutcome();
       }
@@ -4206,21 +4436,117 @@
         }).join('');
 
         const totalCols = ranked.map(p => `<td>${fmtUnits(p.totalUnits)}</td>`).join('');
-        const subNote = isFinal
-          ? `<div class="sb-winner-line" style="text-align:center; font-size:13px; font-weight:900; color:var(--crimson); margin-bottom:6px;">👑 Winner: ${ranked[0].name} (${fmtUnits(ranked[0].totalUnits)})</div>`
-          : `<div class="sb-winner-line" style="text-align:center; font-size:12px; font-weight:800; color:#4a3520; margin-bottom:6px;">Starting Round ${gameState.round + 1} in ~5 seconds...</div>`;
 
-        box.innerHTML = `
-          <h3>${isFinal ? 'Final Scoreboard' : `Scoreboard — Round ${gameState.round}`}</h3>
-          <table>
-            <thead><tr><th>Round</th>${headerCols}</tr></thead>
-            <tbody>
-              ${roundRows}
-              <tr class="sb-total-row"><td>Total :</td>${totalCols}</tr>
-            </tbody>
-          </table>
-          ${subNote}
-        `;
+        if (!isFinal) {
+          if (roundTimerTurnId !== gameState.turnId) {
+            stopRoundTimer();
+            roundTimerTurnId = gameState.turnId;
+            roundSecondsLeft = 5;
+            const rTurnId = gameState.turnId;
+            const nextRoundNum = gameState.round + 1;
+            roundTimerIntervalId = setInterval(() => {
+              if (!gameState || gameState.phase !== 'roundEnd' || gameState.turnId !== rTurnId) {
+                stopRoundTimer();
+                return;
+              }
+              roundSecondsLeft = Math.max(0, roundSecondsLeft - 1);
+              const el = document.getElementById('roundCountdownPill');
+              if (el) {
+                el.textContent = roundSecondsLeft > 0
+                  ? `Starting Round ${nextRoundNum} in ${roundSecondsLeft}s...`
+                  : `Dealing Round ${nextRoundNum}...`;
+              }
+            }, 1000);
+          }
+          const subNote = `<div class="sb-winner-line" id="roundCountdownPill" style="text-align:center; font-size:12px; font-weight:900; color:#0b4f6c; margin-bottom:6px;">${roundSecondsLeft > 0 ? `Starting Round ${gameState.round + 1} in ${roundSecondsLeft}s...` : `Dealing Round ${gameState.round + 1}...`}</div>`;
+          box.innerHTML = `
+            <h3>Scoreboard — Round ${gameState.round}</h3>
+            <table>
+              <thead><tr><th>Round</th>${headerCols}</tr></thead>
+              <tbody>
+                ${roundRows}
+                <tr class="sb-total-row"><td>Total :</td>${totalCols}</tr>
+              </tbody>
+            </table>
+            ${subNote}
+          `;
+        } else {
+          stopRoundTimer();
+          if (finalShowTable) {
+            box.innerHTML = `
+              <div class="podium-head-row">
+                <h3>Final Scoreboard</h3>
+                <button type="button" class="podium-toggle-btn" id="btnTogglePodium">🏆 Podium</button>
+              </div>
+              <table>
+                <thead><tr><th>Round</th>${headerCols}</tr></thead>
+                <tbody>
+                  ${roundRows}
+                  <tr class="sb-total-row"><td>Total :</td>${totalCols}</tr>
+                </tbody>
+              </table>
+              <div class="sb-winner-line" style="text-align:center; font-size:12.5px; font-weight:900; color:var(--crimson); margin-bottom:5px;">👑 Winner: ${ranked[0].name} (${fmtUnits(ranked[0].totalUnits)})</div>
+            `;
+          } else {
+            box.className = 'banner podium-banner';
+            const p1 = ranked[0], p2 = ranked[1], p3 = ranked[2], p4 = ranked[3];
+            const av = (pl) => pl ? (pl.isBot ? getRobotAvatarSvg() : getAvatarSvg(pl.name)) : '';
+            const goldTrophy = `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M9 5h18v10a9 9 0 0 1-18 0V5z" fill="#facc15" stroke="#0f172a" stroke-width="2"/><path d="M9 8H4v4a5 5 0 0 0 5 5M27 8h5v4a5 5 0 0 1-5 5" fill="none" stroke="#eab308" stroke-width="2.5"/><rect x="15" y="23" width="6" height="6" fill="#eab308" stroke="#0f172a" stroke-width="1.5"/><rect x="10" y="28" width="16" height="4" rx="1" fill="#78350f" stroke="#0f172a" stroke-width="1.5"/></svg>`;
+            const silverTrophy = `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M9 6h18v9a9 9 0 0 1-18 0V6z" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><path d="M9 9H4v3a5 5 0 0 0 5 5M27 9h5v3a5 5 0 0 1-5 5" fill="none" stroke="#94a3b8" stroke-width="2.5"/><rect x="15" y="23" width="6" height="5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/><rect x="10" y="28" width="16" height="4" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1.5"/></svg>`;
+            const moneyBag = `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M12 10 L10 6 L26 6 L24 10 Z" fill="#16a34a" stroke="#0f172a" stroke-width="1.6"/><path d="M11 11 C5 16, 4 28, 10 31 L26 31 C32 28, 31 16, 25 11 Z" fill="#22c55e" stroke="#0f172a" stroke-width="1.8"/><text x="18" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#fef08a">$</text><ellipse cx="18" cy="7" rx="6" ry="2.2" fill="#facc15" stroke="#a16207" stroke-width="1"/></svg>`;
+            box.innerHTML = `
+              <div class="podium-head-row">
+                <h3>🏆 Match Winners</h3>
+                <button type="button" class="podium-toggle-btn" id="btnTogglePodium">📊 Scores</button>
+              </div>
+              <div class="podium-stage">
+                <div class="podium-col second">
+                  <div class="podium-actor">
+                    <div class="podium-name-pill">${p2 ? p2.name : '-'}</div>
+                    <div class="podium-score-tag">${p2 ? fmtUnits(p2.totalUnits) : ''}</div>
+                    <div class="podium-avatar-wrap">
+                      <span class="podium-bang l">?!</span>
+                      <div class="podium-avatar">${av(p2)}</div>
+                      <span class="podium-prop">${silverTrophy}</span>
+                    </div>
+                  </div>
+                  <div class="podium-block">2</div>
+                </div>
+                <div class="podium-col first">
+                  <div class="podium-actor">
+                    <div class="podium-name-pill" style="background:#fef08a;">👑 ${p1 ? p1.name : '-'}</div>
+                    <div class="podium-score-tag">${p1 ? fmtUnits(p1.totalUnits) : ''}</div>
+                    <div class="podium-avatar-wrap">
+                      <span class="podium-prop">${goldTrophy}</span>
+                      <div class="podium-avatar">${av(p1)}</div>
+                      <span class="podium-bang r">?!</span>
+                    </div>
+                  </div>
+                  <div class="podium-block">1</div>
+                </div>
+                <div class="podium-col third">
+                  <div class="podium-actor">
+                    <div class="podium-name-pill">${p3 ? p3.name : '-'}</div>
+                    <div class="podium-score-tag">${p3 ? fmtUnits(p3.totalUnits) : ''}</div>
+                    <div class="podium-avatar-wrap">
+                      <div class="podium-avatar">${av(p3)}</div>
+                      <span class="podium-prop">${moneyBag}</span>
+                    </div>
+                  </div>
+                  <div class="podium-block">3</div>
+                </div>
+              </div>
+              ${p4 ? `<div class="podium-4th-row"><span>#4</span><div class="podium-4th-avatar">${av(p4)}</div><span>${p4.name}</span><span style="color:var(--crimson); margin-left:4px;">${fmtUnits(p4.totalUnits)}</span></div>` : ''}
+            `;
+          }
+          const toggleBtn = box.querySelector('#btnTogglePodium');
+          if (toggleBtn) {
+            toggleBtn.onclick = () => {
+              finalShowTable = !finalShowTable;
+              render();
+            };
+          }
+        }
         if (isFinal) {
           const readyArr = Array.isArray(gameState.rematchReady)
             ? gameState.rematchReady
@@ -4288,6 +4614,7 @@
             startBtn.onclick = () => {
               if (!allReady) return;
               matchRecorded = false;
+              finalShowTable = false;
               lastHakiTurnId = -1;
               const prevPlayers = gameState.players.map((pl, idx) => ({
                 seat: idx,
@@ -4524,6 +4851,9 @@
         eq(fmtUnits(calcScoreUnits(4,6)), '4.2');
         eq(fmtUnits(calcScoreUnits(3,6)), '-3.0');
         eq(fmtUnits(calcScoreUnits(4,3)), '-4.0');
+        eq(fmtUnits(calcScoreUnits(8,8)), '16.0');
+        eq(fmtUnits(calcScoreUnits(8,10)), '16.2');
+        eq(fmtUnits(calcScoreUnits(8,7)), '-16.0');
       });
       check('Validator rejects stale turnId and out-of-range bid', () => {
         const s0 = createInitialState('SEED-TEST');
@@ -4858,6 +5188,7 @@
             );
             if (prevPhase === 'matchEnd' && (msg.state.phase === 'dealing' || msg.state.phase === 'bidding')) {
               matchRecorded = false;
+              finalShowTable = false;
               lastHakiTurnId = -1;
             }
             matchActive = true;
